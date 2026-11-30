@@ -14,6 +14,8 @@ Le propriétaire confirme le dessin animé de1998. « Mulan I »/« Mulan 1 » s
 
 Trois entrées existantes réanalysées sans changer le contenu Telegram : annonce1263, fichiers1264 et1266. L’annonce1265 était déjà correcte. Les fiches privilégient désormais les liens des fichiers1264/1266. Une nouvelle publication est reconnue par les mêmes alias ; aucune vidéo transférée, modifiée ou téléchargée par cette correction.
 
+Livré : main0a011dc, Production dpl_Fd8deGWo3Qs6ofA96hiC7a5g7Txc Ready.184tests unitaires, lint ciblé et build réussis. Vérification Chromium des vrais assets Production : recherche « Mulan » avec les2films, affiches chargées, années1998/2004 et liens vidéo corrects,320/390px sans débordement. Aucun changement de webhook, secret, paiement ni canal.
+
 ## Stockage durable sur Vercel
 
 Connecter une base **Upstash Redis** au projet Vercel via Marketplace/Storage. Le backend accepte `KV_REST_API_URL` et `KV_REST_API_TOKEN`, ou `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN`. Utiliser la paire complète d’une seule convention, dans les environnements Vercel appropriés (Production, Preview si nécessaire). Ne jamais utiliser de préfixe `NEXT_PUBLIC_` pour les secrets.
