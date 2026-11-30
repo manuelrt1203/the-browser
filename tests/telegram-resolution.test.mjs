@@ -27,6 +27,10 @@ const fixtures = [
   ['shreeek 3.mpg','Shrek le troisième','film',2007],
   ['shreek 2.mpg','Shrek 2','film',2004],
   ['Oxtorrent.Com.The.Fault.In.Our.Stars.2014.mp4','Nos étoiles contraires','film',2014],
+  ['Mulan I','Mulan','film',1998],
+  ['Mulan 1.avi','Mulan','film',1998],
+  ['Mulan II','Mulan II','film',2004],
+  ['Mulan 2.avi','Mulan II','film',2004],
 ];
 for (const [input,query,kind,year,season,episode] of fixtures) test(`corpus : ${input}`, () => {
   const actual=parseCandidate(input);
@@ -299,3 +303,38 @@ test('la confirmation Avatar 2005 reste limitée à l’annonce vérifiée',asyn
  assert.equal(other[0].year,undefined);
  assert.equal(parseCandidate('Avatar The Last Airbender 2024 S02E01.mkv').year,2024);
 });
+
+test('les publications Mulan gardent des films distincts et leur fichier devient le lien principal',()=>mockTmdb(async()=>{
+ const {publicationsForTitle}=await import('../src/lib/catalogue-links.ts');
+ const posts={};
+ for(const [messageId,text,fileName] of [[1263,'Mulan I'],[1264,'Mulan 1.avi','Mulan 1.avi'],[1265,'Mulan II'],[1266,'Mulan 2.avi','Mulan 2.avi']]){
+  const result=await resolvePublication({text,fileName});
+  assert.deepEqual(result.review,[]);
+  assert.deepEqual(result.pending,[]);
+  assert.equal(result.titles.length,1);
+  assert.equal(result.titles[0].id,messageId<1265?10674:12242);
+  posts[`-1004339801492:${messageId}`]={messageId,version:1,updateId:1,text,fileName,...result};
+ }
+ assert.equal(publicationsForTitle('film-10674',posts)[0].url,'https://t.me/TheBrowser365/1264');
+ assert.equal(publicationsForTitle('film-12242',posts)[0].url,'https://t.me/TheBrowser365/1266');
+},url=>{
+ if(url.pathname==='/3/movie/10674')return Response.json({id:10674,title:'Mulan',original_title:'Mulan',release_date:'1998-06-18'});
+ assert.equal(url.pathname,'/3/movie/12242');
+ return Response.json({id:12242,title:"Mulan 2 (la mission de l'Empereur)",original_title:'Mulan II',release_date:'2004-11-03'});
+}));
+
+test('une année explicite pour Mulan garde le remake séparé du film original',()=>mockTmdb(async()=>{
+ const candidate=parseCandidate('Mulan.2020.FRENCH.mp4');
+ assert.deepEqual(candidate,{query:'Mulan',kind:'film',year:2020});
+ const result=await createResolver()(candidate);
+ assert.equal(result.title.id,337401);
+ assert.equal(result.title.year,2020);
+},url=>{
+ const remake={id:337401,title:'Mulan',original_title:'Mulan',release_date:'2020-09-04'};
+ if(url.pathname==='/3/search/movie'){
+  assert.equal(url.searchParams.get('primary_release_year'),'2020');
+  return Response.json({results:[{id:10674,title:'Mulan',release_date:'1998-06-18'},remake],total_pages:1});
+ }
+ assert.equal(url.pathname,'/3/movie/337401');
+ return Response.json(remake);
+}));

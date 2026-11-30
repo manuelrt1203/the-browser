@@ -1,6 +1,6 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 25 novembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 30 novembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
 ## État actuel — 25 novembre 2026
 
@@ -9,6 +9,12 @@ Mise à jour : 25 novembre 2026. Ce document décrit les décisions du propriét
 - Les essais Sandbox/Stripe test sont distincts et fermés sur le domaine Production. SasPay Sandbox paiement→webhook→commande Redis testé, signature rétablie. Aucun paiement/débit Live de test n’a été déclenché par l’agent ; premier règlement humain et attribution Live complète restent à observer.
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code applicatif vérifié :178tests unitaires, parcours HTTP/Redis isolés, lint ciblé sans erreur/avertissement et build réussis. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
+
+## Mulan manquant — 30 novembre 2026
+
+Le propriétaire signale que seul Mulan II est affiché, puis confirme que Mulan I est le dessin animé de1998. Redis : annonce1263 « Mulan I » et fichiers1264 « Mulan 1.avi »/1266 « Mulan 2.avi » en attente introuvable ; annonce1265 « Mulan II » déjà reconnue. TMDB vérifié : film10674 Disney1998 et film12242 Disney2004, même collection87236 ; remake2020 distinct337401. Les alias romains/arabes sont ajoutés à la sélection avec ces IDs/années, moteur version8 ; aucun retrait générique des numéros de suites.
+
+Simulation réelle des4publications réussie, puis réanalyse ciblée des3entrées en attente seulement. Textes, fichiers, dates et IDs publics conservés ; aucune publication Telegram envoyée/modifiée, aucun média téléchargé.184tests unitaires, lint ciblé et build réussis, dont liens principaux1264/1266 et distinction du remake2020. Invalidation avec le secret cloud refusée401 : aucune rotation ni modification de webhook effectuée. Déploiement applicatif et contrôle public final en cours.
 
 ## Annulation du parcours gratuit via le bot — 25 novembre 2026
 

@@ -8,6 +8,12 @@ Site : https://the-browser-one.vercel.app/ — canal : @TheBrowser365 — bot : 
 
 Les liens TMDB sont reconnus directement. Pour les légendes ou noms de fichier, les marqueurs de saison, épisode et format sont retirés. Les titres déjà connus sont associés localement ; les autres sont recherchés via TMDB, avec correspondance exacte unique obligatoire. Les lignes ambiguës sont conservées dans `pending`, sans publication d’un résultat arbitraire. Le catalogue est rechargé à la prochaine lecture après invalidation du cache ; un onglet déjà ouvert doit être actualisé.
 
+### Mulan I / II — correction du30novembre2026, version8
+
+Le propriétaire confirme le dessin animé de1998. « Mulan I »/« Mulan 1 » sont associés à Mulan Disney1998 (TMDB10674), « Mulan II »/« Mulan 2 » au film Disney2004 (TMDB12242). Les détails et la collection commune87236 ont été vérifiés. Une année explicite2020 conserve la recherche du remake, et les numéros des autres œuvres ne sont pas supprimés globalement.
+
+Trois entrées existantes réanalysées sans changer le contenu Telegram : annonce1263, fichiers1264 et1266. L’annonce1265 était déjà correcte. Les fiches privilégient désormais les liens des fichiers1264/1266. Une nouvelle publication est reconnue par les mêmes alias ; aucune vidéo transférée, modifiée ou téléchargée par cette correction.
+
 ## Stockage durable sur Vercel
 
 Connecter une base **Upstash Redis** au projet Vercel via Marketplace/Storage. Le backend accepte `KV_REST_API_URL` et `KV_REST_API_TOKEN`, ou `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN`. Utiliser la paire complète d’une seule convention, dans les environnements Vercel appropriés (Production, Preview si nécessaire). Ne jamais utiliser de préfixe `NEXT_PUBLIC_` pour les secrets.

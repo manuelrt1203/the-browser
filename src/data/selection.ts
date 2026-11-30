@@ -58,6 +58,8 @@ export const requestedTitles: RequestedTitle[] = [
   { kind: "film", title: "Matchbox" },
   { kind: "serie", title: "Miraculous : Les Aventures de Ladybug et Chat Noir", id: 65334, year: 2015, aliases: ["Miraculous, les aventures de Ladybug et Chat Noir"] },
   { kind: "film", title: "Moana", year: 2026 },
+  { kind: "film", title: "Mulan", id: 10674, year: 1998, aliases: ["Mulan I", "Mulan 1"] },
+  { kind: "film", title: "Mulan II", id: 12242, year: 2004, aliases: ["Mulan 2", "Mulan 2 (la mission de l'Empereur)"] },
   { kind: "serie", title: "The Seven Deadly Sins", id: 62104, year: 2014, aliases: ["The Seven Deadly Sins"] },
   { kind: "serie", title: "Neagley" },
   { kind: "serie", title: "Nouvelle École" },
