@@ -8,6 +8,7 @@ import { premiumTelegramReply } from "@/lib/premium-auth";
 import { hasTelegramWebhookSecret, validTelegramWebhookSecret } from "@/lib/telegram-webhook-secret";
 import { after } from "next/server";
 import { telegramCopyService } from "@/lib/telegram-copy";
+import {telegramListService, telegramListEnabled, savePremiumListPost} from "@/lib/telegram-list";
 
 export const maxDuration = 300;
 
@@ -39,6 +40,8 @@ export async function POST(request: Request) {
   }
   if (update.message || update.callback_query) {
     try {
+      const list = await telegramListService().command(update);
+      if (list) return Response.json(list.reply);
       const copier = telegramCopyService();
       const copy = await copier.command(update);
       if (copy) {
@@ -51,10 +54,9 @@ export async function POST(request: Request) {
   }
   const post = update.edited_channel_post ?? update.channel_post;
   if (!post) return Response.json({ ok: true, ignored: true });
-  if (post.chat?.type !== "channel" || String(post.chat?.id) !== channel) {
-    // The same bot also administers the private Premium channel. A genuine
-    // Telegram update outside the public catalogue is acknowledged, not retried.
-    // The webhook secret has already been checked above; no content is saved.
+  const premium = telegramListEnabled() && String(post.chat?.id) === process.env.TELEGRAM_PREMIUM_CHANNEL_ID;
+  if (post.chat?.type !== "channel" || String(post.chat?.id) !== channel && !premium) {
+    // Only the two configured channels may contribute, to separate indexes.
     return Response.json({ ok: true, ignored: true });
   }
   if (!Number.isSafeInteger(post.message_id) || post.message_id <= 0) return new Response(null, { status: 400 });
@@ -66,8 +68,8 @@ export async function POST(request: Request) {
     const entities = post.entities ?? post.caption_entities ?? [];
     if (fileName !== undefined && typeof fileName !== "string") return new Response(null, { status: 400 });
     const links = Array.isArray(entities) ? entities.filter((e) => e?.type === "text_link" && typeof e.url === "string").map((e) => e.url) : [];
-    const parsed = await resolvePublication({ text, fileName, links, channelId: channel, messageId: post.message_id });
-    const changed = await saveChannelPost(channel, {
+    const parsed = await resolvePublication({ text, fileName, links, channelId: String(post.chat.id), messageId: post.message_id });
+    const indexed = {
       messageId: post.message_id,
       version: post.edit_date ?? post.date,
       updateId: update.update_id,
@@ -77,7 +79,9 @@ export async function POST(request: Request) {
       titles: parsed.titles,
       pending: parsed.pending,
       review: parsed.review,
-    });
+    };
+    if (premium) return Response.json({ok: true, changed: await savePremiumListPost(indexed)});
+    const changed = await saveChannelPost(channel, indexed);
     // Invalider aussi sur les retries : une interruption après écriture ne doit pas laisser le cache périmé.
     revalidateTag("catalogue", { expire: 0 });
     return Response.json({ ok: true, changed });

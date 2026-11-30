@@ -29,6 +29,7 @@ globalThis.fetch = async (input, options = {}) => {
   }
   if(url.hostname==='api.telegram.org'){
     if(url.pathname.endsWith('/getChatMember')){const body=JSON.parse(options.body);return Response.json({ok:true,result:{status:body.user_id===23456?'creator':'administrator'}});}
+    if(url.pathname.endsWith('/answerCallbackQuery') && process.env.PREMIUM_TEST_LIST_FIXTURE==='1')return Response.json({ok:true,result:true});
     throw new Error('Unexpected Telegram mutation in payment fixture');
   }
   if (url.hostname === 'api.stripe.com') {

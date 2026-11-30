@@ -228,4 +228,8 @@ Affiche TMDB et vidéos envoyées silencieusement ; légendes d’origine conser
 
 Configuration vérifiée le19novembre2026 : TELEGRAM_COPY_ENABLED=1 en Production, menu privé copier/copie installé pour l’unique propriétaire, propriétaire réel autorisé, webhook existant inchangé et messages privés actifs sans erreur. Tâche cron-job.org8900469 activée chaque minute, première exécution réelle HTTP200 ; maintenance d’expiration8897858 conservée. Worker anonyme401, lecture privée200 (file vide), exécution privée200 idle. Aucun faux message de propriétaire injecté ni nouveau média envoyé pour valider la fonctionnalité. Le premier essai humain en conversation privée reste à observer.
 
+## Listes privées des titres public et Premium — 30 novembre 2026
+
+Commande `/liste`, filtres films/séries et pagination réservés au propriétaire/opérateurs. Le Premium dispose d’un index séparé, alimenté par ses nouvelles publications et les reçus de copie confirmés ; aucun titre privé ajouté au site public. Fonctionnement, limites historiques et vérifications : [docs/telegram-lists.md](telegram-lists.md).
+
 Livraison finale :01a6f7e puis992e179 sur main, dpl_HdmWtrqnRWs1wXCxjgTsTRnAo7WW Ready sur le site public. 155 tests habituels,8 résultats Redis isolé et parcours HTTP webhook/paiements réussis ; lint, TypeScript et build réussis. Correspondances réelles vérifiées sans envoi : Chris88 vidéos et John Wick : Chapitre4 disponible.
