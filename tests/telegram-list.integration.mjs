@@ -47,6 +47,12 @@ test('listes Telegram : Redis réel isolé, confidentialité, inventaires et pag
    await reset();const r=(await service.command(update(1,'/liste'))).reply;
    assert.equal(r.method,'sendMessage');assert.match(r.text,/\/liste premium films/);assert.equal(reads,0);assert.equal(r.reply_markup.inline_keyboard[0].length,2);
   });
+  await t.test('un opérateur de liste est autorisé sans rôle creator, les autres restent refusés',async()=>{
+   await reset();const local=telegramListService({redis,bot,catalogue},{...env,TELEGRAM_LIST_ADMIN_IDS:'3'});
+   assert.match((await local.command(update(3,'/liste'))).reply.text,/Choisissez/);
+   assert.match((await local.command(cb(3))).reply.text,/Canal Premium/);
+   owners.clear();const denied=(await local.command(update(1))).reply.text;assert.match(denied,/identifiant Telegram : 1/);assert.match(denied,/réservée/);
+  });
   await t.test('le public contient ses publications seules et pas la sélection manuelle absente',async()=>{
    await reset();posts[`${source}:10`]=entry(10);posts[`${source}:11`]=entry(11);posts[`${target}:20`]=entry(20,89999,'film','Secret Premium');
    const inv=await telegramInventory('public',redis,catalogue,env);assert.equal(inv.posts,2);assert.equal(inv.titles.length,1);assert.match(inv.titles[0].name,/Chris/);

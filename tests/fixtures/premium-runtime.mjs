@@ -28,6 +28,8 @@ globalThis.fetch = async (input, options = {}) => {
     return Response.json({id,title:ref?.title??'Nouveau film fixture',name:ref?.title??'Nouveau film fixture',release_date:`${ref?.year??2026}-01-01`,first_air_date:`${ref?.year??2026}-01-01`,overview:'Synopsis de test',poster_path:'/fixture.jpg',genres:[]});
   }
   if(url.hostname==='api.telegram.org'){
+    if(process.env.PREMIUM_TEST_LIST_FIXTURE==='1' && url.pathname.endsWith('/getMe'))return Response.json({ok:true,result:{id:999,username:'Thebrowser365_bot'}});
+    if(process.env.PREMIUM_TEST_LIST_FIXTURE==='1' && url.pathname.endsWith('/getChatAdministrators'))return Response.json({ok:true,result:[{status:'creator',user:{id:23456,is_bot:false}}]});
     if(url.pathname.endsWith('/getChatMember')){const body=JSON.parse(options.body);return Response.json({ok:true,result:{status:body.user_id===23456?'creator':'administrator'}});}
     if(url.pathname.endsWith('/answerCallbackQuery') && process.env.PREMIUM_TEST_LIST_FIXTURE==='1')return Response.json({ok:true,result:true});
     throw new Error('Unexpected Telegram mutation in payment fixture');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {listCommand,listPage,inventoryTitles,telegramListEnabled} from '../src/lib/telegram-list.ts';
+import {listCommand,listPage,inventoryTitles,telegramListEnabled,telegramListAuthorized} from '../src/lib/telegram-list.ts';
 
 test('liste : commandes françaises, destination bornée et pages explicites',()=>{
  assert.equal(listCommand('/liste'),'help');
@@ -15,6 +15,15 @@ test('liste : activation Production uniquement et canaux distincts',()=>{
  const env={VERCEL:'1',VERCEL_ENV:'production',TELEGRAM_LIST_ENABLED:'1',TELEGRAM_CHANNEL_ID:'-100111',TELEGRAM_PREMIUM_CHANNEL_ID:'-100222'};
  assert.equal(telegramListEnabled(env),true);
  for(const change of [{VERCEL_ENV:'preview'},{VERCEL:'0'},{TELEGRAM_LIST_ENABLED:'0'},{TELEGRAM_PREMIUM_CHANNEL_ID:'-100111'},{TELEGRAM_CHANNEL_ID:'@foreign'}])assert.equal(telegramListEnabled({...env,...change}),false);
+});
+test('liste : autorisation explicite strictement limitée aux comptes de liste, sans élargir la copie',async()=>{
+ const env={TELEGRAM_LIST_ADMIN_IDS:' 12345, 123456 , invalide ',TELEGRAM_CHANNEL_ID:'-100111',TELEGRAM_PREMIUM_CHANNEL_ID:'-100222'};
+ let calls=0;const api=async()=>{calls++;return {status:'administrator'};};
+ assert.equal(await telegramListAuthorized(12345,env,api),true);assert.equal(calls,0);
+ assert.equal(await telegramListAuthorized(1234,env,api),false);assert.equal(calls,2);
+ assert.equal(await telegramListAuthorized(-1,env,api),false);
+ const {telegramCopyService}=await import('../src/lib/telegram-copy.ts');
+ assert.equal(await telegramCopyService({bot:api},env).authorized(12345),false);
 });
 test('liste : un titre par œuvre, homonymes et types distincts, aucun nom inventé',()=>{
  const a={kind:'film',id:890001,expectedTitle:'Même nom',year:1998};

@@ -139,13 +139,41 @@ export function listPage(inventory: Awaited<ReturnType<typeof telegramInventory>
   const text = `${heading}\n${titles.length} titre(s) · page ${page + 1}/${pages}\n\n${lines.join("\n") || "Aucun titre identifié dans les publications connues."}\n\nInventaire connu du bot (${inventory.posts} publications).${inventory.pending ? ` ${inventory.pending} publication(s) non identifiée(s) ou à vérifier.` : ""}\n${query.channel === "premium" ? "Copies confirmées et publications suivies. Les anciens envois manuels peuvent manquer. " : ""}Les suppressions ne sont pas signalées par Telegram.`;
   return {text, reply_markup: {inline_keyboard: rows}};
 }
-async function bot(method: string, body: Record<string, unknown>) {
+async function telegramResult(method: string, body: Record<string, unknown>): Promise<unknown> {
   try {
     const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(10_000)});
     const value = await response.json();
-    if (!response.ok || !value?.ok || !record(value.result) && value.result !== true) throw new Error();
-    return value.result as Record<string, unknown>;
+    if (!response.ok || !value?.ok || value.result === undefined) throw new Error();
+    return value.result;
   } catch {throw new Error("TELEGRAM_LIST_UNAVAILABLE");}
+}
+async function bot(method: string, body: Record<string, unknown>) {
+  const result = await telegramResult(method, body);
+  if (!record(result) && result !== true) throw new Error("TELEGRAM_LIST_INVALID_RESULT");
+  return result as Record<string, unknown>;
+}
+export async function telegramListAuthorized(user: number, env = process.env, request: Bot = bot) {
+  if (!positive(user)) return false;
+  const ids = (env.TELEGRAM_LIST_ADMIN_IDS ?? "").split(",").map(id => id.trim()).filter(id => /^[1-9]\d*$/.test(id));
+  if (ids.includes(String(user))) return true;
+  return telegramCopyService({bot: request}, env).authorized(user);
+}
+/** Private maintenance check using the deployed configuration. No messages or user IDs returned. */
+export async function telegramListAuthorizationReadiness(env = process.env) {
+  if (!telegramListEnabled(env)) return {enabled: false, ready: false};
+  const me = await telegramResult("getMe", {});
+  if (!record(me) || me.username !== "Thebrowser365_bot") return {enabled: true, ready: false, botVerified: false};
+  const owners = new Set<number>();
+  for (const chat_id of [env.TELEGRAM_CHANNEL_ID!, env.TELEGRAM_PREMIUM_CHANNEL_ID!]) {
+    const admins = await telegramResult("getChatAdministrators", {chat_id});
+    if (!Array.isArray(admins)) throw new Error("OWNER_CHECK_UNAVAILABLE");
+    const creator = admins.filter(member => record(member) && member.status === "creator" && record(member.user) && positive(member.user.id) && member.user.is_bot !== true);
+    if (creator.length !== 1) throw new Error("OWNER_CHECK_UNAVAILABLE");
+    owners.add(creator[0].user.id);
+  }
+  let allowed = 0;
+  for (const owner of owners) if (await telegramListAuthorized(owner, env)) allowed++;
+  return {enabled: true, ready: owners.size > 0 && allowed === owners.size, botVerified: true, ownerAccounts: owners.size, authorizedOwnerAccounts: allowed};
 }
 export function telegramListService(overrides: Partial<{redis: Redis; bot: Bot; catalogue: typeof readChannelState}> = {}, env = process.env) {
   const d = {redis: premiumRedisCommand, bot, catalogue: readChannelState, ...overrides};
@@ -161,7 +189,7 @@ export function telegramListService(overrides: Partial<{redis: Redis; bot: Bot; 
     const count = await d.redis(["EVAL", "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n", 1, `the-browser:{telegram-list:${env.TELEGRAM_PREMIUM_CHANNEL_ID}}:rate:${user}`]);
     if (!positive(count)) throw new Error("RATE_UNAVAILABLE");
     if (count > 12) return reply({text: "Trop de demandes. Réessayez dans une minute."});
-    if (!await telegramCopyService({bot: d.bot}, env).authorized(user)) return reply({text: "Cette commande est réservée au propriétaire du canal et aux comptes autorisés."});
+    if (!await telegramListAuthorized(user, env, d.bot)) return reply({text: `Cette commande est réservée au propriétaire du canal et aux comptes autorisés.\nVotre identifiant Telegram : ${user}\nCommuniquez cet identifiant au responsable du bot pour vérifier votre accès.`});
     if (query === "help") return reply({text: "Liste des films et séries identifiés dans chaque canal.\n/liste public\n/liste premium\n/liste premium films\n/liste public séries\n\nChoisissez un canal :", reply_markup: {inline_keyboard: [[{text: "Canal public", callback_data: "list:p:a:0"}, {text: "Canal Premium", callback_data: "list:v:a:0"}]]}});
     return reply(listPage(await telegramInventory(query.channel, d.redis, d.catalogue, env), query));
   }

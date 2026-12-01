@@ -1,6 +1,6 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 30 novembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 2 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
 ## État actuel — 30 novembre 2026
 
@@ -9,6 +9,12 @@ Mise à jour : 30 novembre 2026. Ce document décrit les décisions du propriét
 - Les essais Sandbox/Stripe test sont distincts et fermés sur le domaine Production. SasPay Sandbox paiement→webhook→commande Redis testé, signature rétablie. Aucun paiement/débit Live de test n’a été déclenché par l’agent ; premier règlement humain et attribution Live complète restent à observer.
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code applicatif vérifié :188tests unitaires,11résultats Redis isolé pour les listes, parcours HTTP webhook/paiements isolé, lint ciblé et build réussis. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
+
+## Refus de la commande liste — 2 décembre 2026
+
+Le propriétaire indique un refus et confirme être seul à discuter avec le bot. Son essai demandé ne laisse plus de clé de limitation exploitable (TTL60s) ; l’identité exacte du compte refusé reste non observée, ne pas inventer une cause technique certaine ni autoriser le seul interlocuteur par défaut. Telegram confirme en lecture1creator commun aux deux canaux. Ce compte propriétaire vérifié est explicitement ajouté à TELEGRAM_LIST_ADMIN_IDS Production, avec conservation des éventuels comptes déjà inscrits ; TELEGRAM_COPY_ADMIN_IDS et droits de copie inchangés.
+
+Le code vérifie cette autorisation dédiée avant le rôle Telegram habituel. Le refus affiche seulement l’ID du demandeur dans sa propre conversation privée. Diagnostic d’autorisation mainteneur GET /api/telegram/list/readiness ajouté, sans ID personnel ni message envoyé, pour vérifier la configuration réellement déployée.189tests unitaires,12résultats Redis isolé, HTTP webhook/paiements/readiness, lint et TypeScript réussis. Build/déploiement et contrôle Production en cours. Aucun secret changé ni faux message propriétaire envoyé. L’ancien jeton lu directement dans auth.json Vercel renvoie403 ; le client Vercel authentifié fonctionne et a été utilisé pour la configuration, sans contournement réseau.
 
 ## Listes du bot pour les deux canaux — 30 novembre 2026
 
