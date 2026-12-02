@@ -26,6 +26,14 @@ Application247publications, public1326messages,241publications Violetta dont240�
 
 Livré : maina91ada6, Production dpl_2k6ECCGvzbhANjetBLnyV1Dabp6w Ready. Inventaire public120titres (85films/35séries), Premium inchangé3séries. Site200/120cartes. Chromium Production : sixfiches, affiches chargées et liens des fichiers1282/1262/1052/1270/1277/1249 validés, Violetta240épisodes et annonce séparée, filtre saison3→80liens,320/390px. Paiements Stripe/SasPay vérifiés et maintenance fraîche. /liste public est réparti en6pages de20titres.
 
+### Audit de présence complet des références connues — 2 décembre2026
+
+L’audit inclut aussi les fichiers anciens conservés dans le texte sans champ fileName : Coming2America2021, message1056, est rétabli vers Un prince à New York2 (TMDB484718) par le moteur version9 existant. Une seule entrée réanalysée, cache invalidé via l’endpoint authentifié, aucune modification de code/webhook ou de média.
+
+Après correction :1326publications,121titres identifiés (86films/35séries),121cartes réellement rendues. Les121liens principaux et1268liens de publications du catalogue rendu sont comparés aux références source :0titre absent et0différence. Fiche du film restauré, affiche et lien1056 vérifiés dans Chromium Production. L’inventaire passe à7pages dans le bot. Rapports hors dépôt : /workspace/audit-catalogue-public.csv, .json et .md.
+
+Kraken2026 reste à désambiguïser ; Kraken2025 déjà affiché est une autre œuvre. Le clip AMV/rap et les messages techniques ne sont pas des titres TMDB de film/série. Périmètre du contrôle : index public enregistré, données du catalogue et rendu réel ; pas de relecture de l’historique Telegram non accessible à la Bot API ni de contrôle de lecture de chaque vidéo.
+
 ## Stockage durable sur Vercel
 
 Connecter une base **Upstash Redis** au projet Vercel via Marketplace/Storage. Le backend accepte `KV_REST_API_URL` et `KV_REST_API_TOKEN`, ou `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN`. Utiliser la paire complète d’une seule convention, dans les environnements Vercel appropriés (Production, Preview si nécessaire). Ne jamais utiliser de préfixe `NEXT_PUBLIC_` pour les secrets.
