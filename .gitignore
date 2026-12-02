@@ -46,3 +46,4 @@ next-env.d.ts
 
 # Local catalogue review reports
 /.telegram-import-report*.json
+/.telegram-premium-import-report*.json

@@ -28,6 +28,23 @@ Premium : index privé des publications reçues depuis l’activation, plus reç
 
 **Telegram ne permet pas au bot de relire tout l’historique.** Les anciens envois manuels peuvent manquer ; les suppressions ne sont pas notifiées. Les listes indiquent donc « inventaire connu du bot », avec les publications non identifiées à vérifier. Pas d’affirmation de lecture/présence physique actuelle de toutes les vidéos. Un export du canal serait nécessaire pour compléter les anciens ajouts manuels non enregistrés.
 
+## Compléter les anciens ajouts du Premium
+
+Dans Telegram Desktop sur ordinateur : ouvrir le canal Premium, menu ⋮ → Exporter l’historique de la discussion, sélectionner toute la période et le format JSON. Décocher photos, vidéos et fichiers ; le `result.json` suffit. L’export du seul canal Premium évite d’inclure les autres conversations. Si le menu n’est pas disponible, ne pas modifier la protection du canal automatiquement : vérifier d’abord les options du client.
+
+Outil de maintenance préparé :
+
+```sh
+node --experimental-strip-types scripts/import-telegram-premium.mjs /chemin/result.json
+node --experimental-strip-types scripts/import-telegram-premium.mjs /chemin/result.json --apply
+```
+
+Simulation par défaut, rapport privé dans `/tmp` (ou `--report CHEMIN`). Exports individuels et globaux acceptés, mais seul l’ID Premium configuré est sélectionné ; un export public ou d’un autre canal est refusé. L’ensemble du plan est résolu via TMDB avant toute écriture ; panne TMDB → aucune application. Avec `--apply`, contrôle du bot et du canal, puis écriture dans le seul index Premium. Une mise à jour plus récente reçue par webhook prévaut ; réimport idempotent. Aucun chemin média de l’export n’est ouvert ni téléchargé, aucune vidéo ou publication envoyée, aucun `file_id` stocké. Les entrées non reconnues restent dans le rapport, sans masquer les copies déjà confirmées.
+
+La demande du2décembre concerne bien le Premium : inventaire réel88copies et1série (Chris), donc pas un problème de pagination. Aucun export Premium disponible dans le workspace au contrôle ; l’import réel attend `result.json`. L’outil est testé sur des données isolées et ne rend pas à lui seul l’historique complet. Les ambiguïtés résiduelles seront à examiner après réception de l’export.
+
+Validation de l’outil :192tests unitaires,13résultats Redis isolé, lint/TypeScript et build réussis. Mauvais canal refusé, simulation sans écriture, panne TMDB sans application, copies confirmées conservées, import privé idempotent et édition récente protégée. Protection du contenu Premium constatée active : si Telegram Desktop masque l’export, ne pas la modifier automatiquement ; une autre fourniture autorisée des métadonnées sera nécessaire. Aucun import de production effectué et aucun média envoyé.
+
 ## Vérifications
 
 Lecture réelle sans envoi : public1067publications/112titres (78films,34séries) ; Premium88copies confirmées de Tout le monde déteste Chris, soit1série. Aucune copie supplémentaire ni message de test envoyé à un utilisateur réel.

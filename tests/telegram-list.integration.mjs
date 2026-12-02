@@ -7,6 +7,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {telegramListService,telegramInventory,savePremiumListPost} from '../src/lib/telegram-list.ts';
+import {planPremiumImport,applyPremiumImport} from '../src/lib/telegram-premium-import.ts';
 const execFile=promisify(callback);
 const env={VERCEL:'1',VERCEL_ENV:'production',TELEGRAM_LIST_ENABLED:'1',TELEGRAM_CHANNEL_ID:'-1001111111111',TELEGRAM_PREMIUM_CHANNEL_ID:'-1002222222222',TELEGRAM_COPY_ADMIN_IDS:'4'};
 const source=env.TELEGRAM_CHANNEL_ID,target=env.TELEGRAM_PREMIUM_CHANNEL_ID;
@@ -91,6 +92,22 @@ test('listes Telegram : Redis réel isolé, confidentialité, inventaires et pag
    await reset();const p={...entry(10),titles:[],pending:['indéterminé']};await savePremiumListPost(p,redis,env);
    const inv=await telegramInventory('premium',redis,catalogue,env);assert.equal(inv.titles.length,0);assert.equal(inv.pending,1);
    assert.match((await service.command(update(1,'/liste premium'))).reply.text,/Aucun titre identifié/);
+  });
+  await t.test('import historique : privé seulement, idempotent et aucune édition récente écrasée',async()=>{
+   await reset();await receipt(10,100);
+   const data={id:Number(target.slice(4)),type:'private_channel',messages:[
+    {id:200,type:'message',date_unixtime:'90',text:'Mulan'},
+    {id:201,type:'message',date_unixtime:'90',text:'Mulan'},
+    {id:100,type:'message',date_unixtime:'90',text:'Inconnu'},
+   ]};
+   const plan=await planPremiumImport(data,env,async input=>input.text==='Mulan'?{titles:[{kind:'film',id:10674,expectedTitle:'Mulan',year:1998}],pending:[],review:[],ignored:[]}:{titles:[],pending:['Inconnu'],review:[{input:'Inconnu',reason:'ambigu'}],ignored:[]});
+   await savePremiumListPost(entry(201,89999,'film','Édition récente'),redis,env);
+   const save=(post,_redis,settings)=>savePremiumListPost(post,redis,settings);
+   assert.deepEqual(await applyPremiumImport(plan,env,save),{imported:1,unchanged:1});
+   assert.deepEqual(await applyPremiumImport(plan,env,save),{imported:0,unchanged:2});
+   const inv=await telegramInventory('premium',redis,catalogue,env);assert.equal(inv.posts,3);assert.ok(inv.titles.some(t=>t.id===252));assert.ok(inv.titles.some(t=>t.id===10674));assert.ok(inv.titles.some(t=>t.name==='Édition récente'));
+   assert.equal((await telegramInventory('public',redis,catalogue,env)).titles.length,0);
+   assert.ok(calls.every(c=>['getChatMember','answerCallbackQuery'].includes(c.method)));
   });
   await t.test('12 demandes/minute, puis réessai et échec fermé en panne Redis',async()=>{
    await reset();for(let i=0;i<12;i++)assert.match((await service.command(update(1,'/liste'))).reply.text,/Choisissez/);
