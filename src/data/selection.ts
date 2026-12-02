@@ -12,6 +12,7 @@ export type RequestedTitle = {
 
 /** Liste demandée, nettoyée : doublons et épisodes regroupés par série. */
 export const requestedTitles: RequestedTitle[] = [
+  { kind: "film", title: "À la recherche du bonheur", id: 1402, year: 2006, cast: ["Will Smith"] },
   { kind: "serie", title: "A Different World", year: 2026, id: 305357 },
   { kind: "serie", title: "A Knight of the Seven Kingdoms", id: 224372, year: 2026, aliases: ["A Knight of the Seven Kingdoms"] },
   { kind: "film", title: "Aladdin", year: 2019 },
@@ -64,6 +65,7 @@ export const requestedTitles: RequestedTitle[] = [
   { kind: "serie", title: "Neagley" },
   { kind: "serie", title: "Nouvelle École" },
   { kind: "film", title: "On l’appelait Robin des Bois (2026)" },
+  { kind: "film", title: "Pocahontas, une légende indienne", id: 10530, year: 1995, aliases: ["Pocahontas"] },
   { kind: "film", title: "Nos étoiles contraires", id: 222935, year: 2014, aliases: ["Nos étoiles contraires"] },
   { kind: "film", title: "The Runner", cast: ["Gal Gadot"] },
   { kind: "film", title: "Raging Fire", year: 2021 },
@@ -88,6 +90,8 @@ export const requestedTitles: RequestedTitle[] = [
   { kind: "serie", title: "Superman et Loïs", id: 95057, year: 2021, aliases: ["Superman & Loïs"] },
   { kind: "film", title: "Swapped", year: 2026, id: 1007757, aliases: ["Aventures croisées"] },
   { kind: "serie", title: "Teen Wolf", id: 34524, year: 2011, aliases: ["Teen Wolf"] },
+  // The exported corpus has 3 × 80 episodes, matching Disney 2012, not the 2011 miniseries.
+  { kind: "serie", title: "Violetta", id: 61720, year: 2012 },
   { kind: "serie", title: "Flash (2014)", id: 60735, year: 2014, aliases: ["Flash"] },
   { kind: "film", title: "The Last Sunrise (2026)" },
   { kind: "film", title: "The Love Hypothesis" },

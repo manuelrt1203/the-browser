@@ -2,7 +2,7 @@ import { requestedTitles } from "../data/selection.ts";
 import { verifiedEpisodeSources, ownerVerifiedEpisodes, verifiedTitleSources } from "../data/telegram-corrections.ts";
 import type { Kind } from "../data/catalogue.ts";
 
-export const RESOLUTION_VERSION = 8;
+export const RESOLUTION_VERSION = 9;
 export type Reference = { kind: Kind; id: number; expectedTitle?: string; verifiedNames?: string[]; year?: number; season?: number; episode?: number; sourceEpisode?: { season: number; episode: number; verifiedBy: "owner" } };
 export type Candidate = { query: string; kind?: Kind; year?: number; season?: number; episode?: number };
 export type Pending = { input: string; reason: string; candidates?: { kind: Kind; id: number; title: string; year?: number }[] };
@@ -25,6 +25,7 @@ const aliases: Record<string, string> = {
   avataraangthelastairbender: "Avatar Aang The Last Airbender",
   avatarthelastairbender: "Avatar : Le Dernier Maître de l’air",
   thefaultinourstars: "Nos étoiles contraires", theflash: "Flash", thenun: "La Nonne",
+  waitingtoexhale1: "Waiting to Exhale", waitingtoexhalepart1: "Waiting to Exhale", waitingtoexhalepart2: "Waiting to Exhale",
   shreek1: "Shrek", shreek2: "Shrek 2", shreeek3: "Shrek le troisième", shreeek4: "Shrek 4 : Il était une fin",
   ipman1: "Ip Man", johnwick3: "John Wick : Parabellum", johnwickchapter2: "John Wick 2", johnwickchapter4: "John Wick : Chapitre 4",
   sonicthehedgehog3: "Sonic 3, le film", sonic3: "Sonic 3, le film",
@@ -47,15 +48,18 @@ export function parseCandidate(input: string): Candidate | null {
   if (!text || /^\d+$/.test(text) || /^(?:index-v\d+-a\d+(?:\.(?:mkv|mp4))?|sticker(?:[ .]webp)?)$/i.test(text) || /https?:\/\//i.test(text)) return null;
   if (/^la saison \d+ arrive bient[oô]t/iu.test(label)) return null;
   const seasonEpisode = text.match(/\bS(?:aison)?\s*(\d+)\s*[|._ -]*(?:[ÉE]P?(?:ISODE)?)\s*(\d+)/i);
-  const season = seasonEpisode?.[1] ?? text.match(/\bS(?:aison)?\s*(\d+)/i)?.[1];
-  const episode = seasonEpisode?.[2] ?? text.match(/\b[ÉE]P?(?:ISODE)?\s*[-:]?\s*(\d+)/i)?.[1];
-  const episodeTail = text.match(/\b(?:S(?:aison)?\s*\d+\s*[|._ -]*)?[ÉE]P?(?:ISODES?)?\s*[-:]?\s*\d+([\s\S]*)/i)?.[1];
-  const multipleEpisodes = [...text.matchAll(/\bS\d+\s*[|._ -]*E\d+/gi)].length > 1 || episodeTail !== undefined && /^\s*(?:\d+\s*)*(?:et|à|,|-)\s*\d+/i.test(episodeTail);
-  const year = text.match(/\b((?:19|20)\d{2})\b/)?.[1];
+  const numbering = text.replace(/[._|]/g, " ");
+  // Two episode digits distinguish 1x01 from aspect ratios such as 16x9.
+  const compact = numbering.match(/\b(\d{1,2})[x×](\d{2,3})\b/i);
+  const season = seasonEpisode?.[1] ?? compact?.[1] ?? text.match(/\bS(?:aison)?\s*(\d+)/i)?.[1];
+  const episode = seasonEpisode?.[2] ?? compact?.[2] ?? text.match(/\b[ÉE]P?(?:ISODE)?\s*[-:]?\s*(\d+)/i)?.[1];
+  const episodeTail = text.match(/\b(?:S(?:aison)?\s*\d+\s*[|._ -]*)?[ÉE]P?(?:ISODES?)?\s*[-:]?\s*\d+([\s\S]*)/i)?.[1] ?? (compact ? numbering.slice(compact.index! + compact[0].length) : undefined);
+  const multipleEpisodes = [...text.matchAll(/\bS\d+\s*[|._ -]*E\d+/gi)].length + [...numbering.matchAll(/\b\d{1,2}[x×]\d{2,3}\b/gi)].length > 1 || episodeTail !== undefined && /^\s*(?:\d+\s*)*(?:et|à|,|-)\s*\d+/i.test(episodeTail);
+  const year = numbering.match(/\b((?:19|20)\d{2})\b/)?.[1];
   const isFilm = /^\s*film\b/i.test(text);
   text = text.replace(/\.(?:mp4|mkv|avi|mov|mpg|mpeg|webm|m4v|ts)$/i, "")
     .replace(/\[[^\]]*\]/g, " ").replace(/@[\p{L}\p{N}_]+@/gu, " ").replace(/@[\p{L}\p{N}_]+/gu, " ")
-    .replace(/(?:Oxtorrent[ ._]Com|Torrent911[ ._]com)/gi, " ")
+    .replace(/(?:Oxtorrent[ ._]Com|Torrent911[ ._](?:com|org))/gi, " ")
     .replace(/[._|]/g, " ")
     .replace(/\([^)]*\)/g, " ")
     .replace(/(\d+)(?:ème|eme)/gi, "$1e")
@@ -65,6 +69,7 @@ export function parseCandidate(input: string): Candidate | null {
     .replace(/^\s*(?:voir|film)\s+/i, "")
     .replace(/^la saison \d+ compl[eè]te de /i, "")
     .replace(/\b(?:S(?:aison)?\s*\d+\s*[- ]*(?:[ÉE]P?(?:ISODE)?)\s*\d+|S(?:aison)?\s*\d+)\b.*$/i, "")
+    .replace(/\b\d{1,2}[x×]\d{2,3}\b.*$/i, "")
     .replace(/\b[ÉE]P?(?:ISODE)?\s*[-:]?\s*\d+(?:\s*(?:et|à|,|-)\s*\d+)*\s*/gi, " ")
     .replace(/\b(?:19|20)\d{2}\b/g, " ")
     .replace(/\b(?:film\s+complet|vfq?|vostfr|french|truefrench|multi|hdcam|hdtv|web[ -]?rip|web[ -]?dl|webrip|h26[45]|x26[45]|\d{3,4}p|galaxy)\b.*$/i, "")
@@ -154,23 +159,28 @@ export function createResolver() {
         !cast.every((name) => credits?.cast?.some((actor) => normalizeTitle(actor.name) === normalizeTitle(name)))) return { reason: "casting-incoherent" };
       return { title: reference(detail, "film") };
     }
-    const endpoint = candidate.kind === "film" ? "/search/movie" : candidate.kind === "serie" ? "/search/tv" : "/search/multi";
+    const endpoints: {path: string; kind?: Kind}[] = candidate.kind ? [{path: candidate.kind === "film" ? "/search/movie" : "/search/tv", kind: candidate.kind}]
+      : candidate.year ? [{path: "/search/movie", kind: "film"}, {path: "/search/tv", kind: "serie"}] : [{path: "/search/multi"}];
     for (const language of ["fr-FR", "en-US"]) {
-      const items: Item[] = [];
-      let pages = 1;
-      for (let page = 1; page <= Math.min(pages, 3); page++) {
-        const data = await tmdbRequest<{ results: Item[]; total_pages: number }>(endpoint, { query: candidate.query, language, page: String(page), include_adult: "false",
-          ...(candidate.year && candidate.kind === "film" ? { primary_release_year: String(candidate.year) } : {}),
-          ...(candidate.year && candidate.kind === "serie" ? { first_air_date_year: String(candidate.year) } : {}),
-        });
-        if (!data || !Array.isArray(data.results) || !Number.isSafeInteger(data.total_pages) || data.total_pages < 0) throw new TmdbUnavailable("Réponse TMDB invalide");
-        pages = data.total_pages;
-        items.push(...data.results);
+      const items: {item: Item; kind?: Kind}[] = [];
+      const maxPages = candidate.year ? 5 : 3;
+      for (const endpoint of endpoints) {
+        let pages = 1;
+        for (let page = 1; page <= Math.min(pages, maxPages); page++) {
+          const data = await tmdbRequest<{ results: Item[]; total_pages: number }>(endpoint.path, { query: candidate.query, language, page: String(page), include_adult: "false",
+            ...(candidate.year && endpoint.kind === "film" ? { primary_release_year: String(candidate.year) } : {}),
+            ...(candidate.year && endpoint.kind === "serie" ? { first_air_date_year: String(candidate.year) } : {}),
+          });
+          if (!data || !Array.isArray(data.results) || !Number.isSafeInteger(data.total_pages) || data.total_pages < 0) throw new TmdbUnavailable("Réponse TMDB invalide");
+          pages = data.total_pages;
+          items.push(...data.results.map(item => ({item, kind: endpoint.kind})));
+        }
+        if (pages > maxPages) return { reason: "recherche-incomplete" };
       }
-      if (pages > 3) return { reason: "recherche-incomplete" };
       const matches = new Map<string, { item: Item; kind: Kind }>();
-      for (const item of items) {
-        const kind = candidate.kind ?? (item.media_type === "movie" ? "film" : item.media_type === "tv" ? "serie" : undefined);
+      for (const entry of items) {
+        const {item} = entry;
+        const kind = entry.kind ?? (item.media_type === "movie" ? "film" : item.media_type === "tv" ? "serie" : undefined);
         if (kind && matchesCandidate(item, kind, candidate)) matches.set(`${kind}:${item.id}`, { item, kind });
       }
       if (matches.size === 0 && language === "fr-FR") continue;

@@ -16,6 +16,14 @@ Trois entrées existantes réanalysées sans changer le contenu Telegram : annon
 
 Livré : main0a011dc, Production dpl_Fd8deGWo3Qs6ofA96hiC7a5g7Txc Ready.184tests unitaires, lint ciblé et build réussis. Vérification Chromium des vrais assets Production : recherche « Mulan » avec les2films, affiches chargées, années1998/2004 et liens vidéo corrects,320/390px sans débordement. Aucun changement de webhook, secret, paiement ni canal.
 
+### Export public et notation1x01 — 2 décembre2026, version9
+
+L’export fourni contient265publications du canal public Streaming ; fusion avec l’index existant, sans retirer les messages absents de l’export.243publications de cet export rétablies, dont l’annonce et les240épisodes Violetta (3saisons de80), ainsi que Pocahontas Disney1995 et À la recherche du bonheur2006/Will Smith, versions confirmées par le responsable.4fichiers publics déjà stockés sont également réanalysés : Dune2021, The Batman2022,2parties de Waiting to Exhale.
+
+Le parseur reconnaît1x01/2X80/3×05, les années séparées par underscores et Torrent911.org. Les ratios16x9 et résolutions1920x1080 ne deviennent pas des épisodes. Les fichiers contenant plusieurs épisodes n’en inventent pas un seul. Recherche sans type avec année : film ET série, filtre d’année adapté à chaque endpoint, jusqu’à5pages ;3pages sans année. Résultats homonymes toujours en attente. L’identité de Violetta2012 est recoupée avec les3×80épisodes TMDB, distincts de la minisérie2011 à2épisodes.
+
+Application247publications, public1326messages,241publications Violetta dont240épisodes vérifiés ; dates/numéros de livraison protégés, aucune vidéo ou publication Telegram modifiée.206tests unitaires, HTTP webhook/paiements isolé, lint et build réussis. Kraken2026 reste en attente d’identification entre les deux films homonymes, sans déduction de popularité.
+
 ## Stockage durable sur Vercel
 
 Connecter une base **Upstash Redis** au projet Vercel via Marketplace/Storage. Le backend accepte `KV_REST_API_URL` et `KV_REST_API_TOKEN`, ou `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN`. Utiliser la paire complète d’une seule convention, dans les environnements Vercel appropriés (Production, Preview si nécessaire). Ne jamais utiliser de préfixe `NEXT_PUBLIC_` pour les secrets.

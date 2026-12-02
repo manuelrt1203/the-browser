@@ -31,6 +31,14 @@ const fixtures = [
   ['Mulan 1.avi','Mulan','film',1998],
   ['Mulan II','Mulan II','film',2004],
   ['Mulan 2.avi','Mulan II','film',2004],
+  ['@SerieFilmBox Violetta 1x01.mp4','Violetta','serie',2012,1,1],
+  ['Violetta_2X80.mp4','Violetta','serie',2012,2,80],
+  ['Violetta 3×05.mkv','Violetta','serie',2012,3,5],
+  ['Pocahontas 1995 French.avi','Pocahontas, une légende indienne','film',1995],
+  ['A La Recherche Du Bonheur French-Stream.At.mp4','À la recherche du bonheur','film',2006],
+  ['_Torrent911_org_The_Batman_2022_TRUEFRENCH_BDRip_x264_EXTREME.mkv','The Batman',undefined,2022],
+  ['Waiting to exhale 1.mp4','Waiting to Exhale',undefined],
+  ['Waiting to Exhale part 2.mp4','Waiting to Exhale',undefined],
 ];
 for (const [input,query,kind,year,season,episode] of fixtures) test(`corpus : ${input}`, () => {
   const actual=parseCandidate(input);
@@ -337,4 +345,55 @@ test('une année explicite pour Mulan garde le remake séparé du film original'
  }
  assert.equal(url.pathname,'/3/movie/337401');
  return Response.json(remake);
+}));
+
+test('la notation 1x01 distingue résolutions, ratios et fichiers contenant plusieurs épisodes',()=>{
+ for(const name of ['Un film 1920x1080.mp4','Un film 16x9.mp4','Un film 4x3.mp4']){const c=parseCandidate(name);assert.equal(c.season,undefined);assert.equal(c.episode,undefined);}
+ for(const name of ['Violetta 1x01 1x02.mp4','Violetta 1x01-02.mp4','Violetta S01E01 1x02.mp4']){const c=parseCandidate(name);assert.equal(c.query,'Violetta');assert.equal(c.episode,undefined);}
+ assert.equal(parseCandidate('Violetta 1x00.mp4').episode,undefined);
+ assert.equal(parseCandidate('Violetta 2011 S01E01.mp4').year,2011);
+ assert.equal(parseCandidate('À la recherche du bonheur 2023.mp4').year,2023);
+});
+
+test('Violetta 3x80 est validé par le détail Disney et son épisode, sans choisir le premier homonyme',()=>mockTmdb(async()=>{
+ const r=await resolvePublication({text:'',fileName:'@SerieFilmBox Violetta 3x80.mp4'});
+ assert.equal(r.titles.length,1);assert.equal(r.titles[0].id,61720);assert.equal(r.titles[0].season,3);assert.equal(r.titles[0].episode,80);assert.deepEqual(r.review,[]);
+},url=>{
+ if(url.pathname==='/3/tv/61720')return Response.json({id:61720,name:'Violetta',original_name:'Violetta',first_air_date:'2012-05-14'});
+ assert.equal(url.pathname,'/3/tv/61720/season/3/episode/80');return Response.json({season_number:3,episode_number:80});
+}));
+
+test('titre avec année et type inconnu : recherches film et série filtrées avant sélection',()=>{
+ const seen=[];
+ return mockTmdb(async()=>{const r=await createResolver()({query:'Dune',year:2021});assert.equal(r.title.id,438631);assert.equal(r.title.kind,'film');assert.deepEqual(seen,['film','serie']);},url=>{
+  if(url.pathname==='/3/search/movie'){seen.push('film');assert.equal(url.searchParams.get('primary_release_year'),'2021');return Response.json({results:[{id:438631,title:'Dune',release_date:'2021-09-15'}],total_pages:1});}
+  if(url.pathname==='/3/search/tv'){seen.push('serie');assert.equal(url.searchParams.get('first_air_date_year'),'2021');return Response.json({results:[],total_pages:0});}
+  assert.equal(url.pathname,'/3/movie/438631');return Response.json({id:438631,title:'Dune',original_title:'Dune',release_date:'2021-09-15'});
+ });
+});
+test('un film et une série homonymes de même année restent ambigus',()=>mockTmdb(async()=>{
+ const r=await createResolver()({query:'Deux œuvres',year:2021});assert.equal(r.title,undefined);assert.equal(r.reason,'ambigu');assert.equal(r.candidates.length,2);
+},url=>{
+ if(url.pathname==='/3/search/movie')return Response.json({results:[{id:800001,title:'Deux œuvres',release_date:'2021-01-01'}],total_pages:1});
+ assert.equal(url.pathname,'/3/search/tv');return Response.json({results:[{id:800002,name:'Deux œuvres',first_air_date:'2021-01-01'}],total_pages:1});
+}));
+test('une recherche datée couvre quatre pages puis refuse toujours les recherches trop vastes',async()=>{
+ let pages=4,calls=0;
+ await mockTmdb(async()=>{
+  assert.equal((await createResolver()({query:'Titre daté',year:2021})).title.id,800003);assert.equal(calls,4);
+  pages=6;assert.equal((await createResolver()({query:'Titre daté',year:2021})).reason,'recherche-incomplete');
+ },url=>{
+  if(url.pathname==='/3/search/movie'){calls++;return Response.json({results:url.searchParams.get('page')==='4'?[{id:800003,title:'Titre daté',release_date:'2021-01-01'}]:[],total_pages:pages});}
+  if(url.pathname==='/3/search/tv')return Response.json({results:[],total_pages:0});
+  assert.equal(url.pathname,'/3/movie/800003');return Response.json({id:800003,title:'Titre daté',release_date:'2021-01-01'});
+ });
+});
+test('les deux parties de Waiting to Exhale désignent le même film vérifié',()=>mockTmdb(async()=>{
+ const resolve=createResolver();for(const [text,fileName] of [['Waiting to Exhale part 1','Waiting to exhale 1.mp4'],['Waiting to Exhale part 2','Waiting to exhale part 2.mp4']]){
+  const r=await resolvePublication({text,fileName},resolve);assert.equal(r.titles.length,1);assert.equal(r.titles[0].id,31357);assert.deepEqual(r.review,[]);
+ }
+},url=>{
+ const movie={id:31357,media_type:'movie',title:'Où sont les hommes ?',original_title:'Waiting to Exhale',release_date:'1995-12-22'};
+ if(url.pathname==='/3/search/multi')return Response.json({results:[movie],total_pages:1});
+ assert.equal(url.pathname,'/3/movie/31357');return Response.json(movie);
 }));
