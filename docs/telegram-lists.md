@@ -43,3 +43,7 @@ Le propriétaire signale un refus et confirme être seul à discuter avec le bot
 189tests unitaires,12résultats Redis isolé, HTTP webhook/paiements et diagnostic privé réussis, lint/TypeScript/build réussis. Vérifications couvrant notamment opérateur de liste sans rôle creator, autre compte refusé, absence d’élargissement du droit de copie, diagnostic anonyme401 et absence d’ID personnel dans ses réponses.
 
 Correctif mainaef4581 livré sur dpl_EM17BCtVJwNaUqn8UfMc6TiZxmA1 Ready. Diagnostic Production authentifié200 : enabled/ready/botVerified=true,1propriétaire et1propriétaire autorisé ; cache privé interdit, appel anonyme401. Paiements Stripe/SasPay vérifiés et maintenance fraîche. La nouvelle commande humaine reste à observer ; un refus résiduel doit être rapproché de l’ID désormais affiché au demandeur, pas du nombre de personnes discutant avec le bot.
+
+### Rapprochement du compte demandeur
+
+Le responsable fournit ensuite son identifiant affiché par le bot. Telegram lui donne le statut `administrator` dans les deux canaux ; ce compte est distinct du `creator` initialement autorisé. Ajout explicite de ce compte à `TELEGRAM_LIST_ADMIN_IDS` Production, sans retirer les autres comptes ni modifier les permissions de copie. Valeur effective relue et prédicat d’autorisation testé avec succès pour le compte fourni, sans exposer son identifiant dans le dépôt. Aucun changement de code applicatif nécessaire ; nouveau déploiement pour charger la configuration.
