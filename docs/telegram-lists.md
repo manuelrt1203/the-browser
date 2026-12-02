@@ -45,6 +45,12 @@ La demande du2décembre concerne bien le Premium : inventaire réel88copies et1s
 
 Validation de l’outil :192tests unitaires,13résultats Redis isolé, lint/TypeScript et build réussis. Mauvais canal refusé, simulation sans écriture, panne TMDB sans application, copies confirmées conservées, import privé idempotent et édition récente protégée. Protection du contenu Premium constatée active : si Telegram Desktop masque l’export, ne pas la modifier automatiquement ; une autre fourniture autorisée des métadonnées sera nécessaire. Aucun import de production effectué et aucun média envoyé.
 
+### Premier export réel reçu
+
+Le2décembre, result.json contient bien Streaming Premium, private_channel, correspondant à l’ID configuré. Ce bloc comprend61messages du21au23novembre, IDs319–384, portant sur MobLand et The Ark. Simulation puis application contrôlée :25publications identifiées importées,36entrées non identifiées laissées dans le rapport privé (dont1sticker). Références TMDB retenues : MobLand247718/2025 et The Ark47663/2023.35publications restent à vérifier, principalement pour l’homonymie de The Ark.
+
+Contrôle après import :3séries connues (les2ajouts + Chris conservé),113publications connues. Aucune vidéo téléchargée/envoyée, aucune publication modifiée, aucun ajout au catalogue public. Le bloc d’export ne contient pas les anciens messages Chris ni les autres anciens films/titres signalés ; il ne suffit pas à confirmer l’historique intégral. Compléter avec les publications manquantes, sans effacer les anciens reçus confirmés sur la base de cet extrait. La commande lit les nouvelles données immédiatement ; aucun changement de code/déploiement requis.
+
 ## Vérifications
 
 Lecture réelle sans envoi : public1067publications/112titres (78films,34séries) ; Premium88copies confirmées de Tout le monde déteste Chris, soit1série. Aucune copie supplémentaire ni message de test envoyé à un utilisateur réel.
