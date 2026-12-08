@@ -39,6 +39,13 @@ const fixtures = [
   ['_Torrent911_org_The_Batman_2022_TRUEFRENCH_BDRip_x264_EXTREME.mkv','The Batman',undefined,2022],
   ['Waiting to exhale 1.mp4','Waiting to Exhale',undefined],
   ['Waiting to Exhale part 2.mp4','Waiting to Exhale',undefined],
+  ['H2O_Saison_2_Episode_19_L’héritage_des_sirènes_Partie_1.mp4','H2O','serie',2006,2,19],
+  ['H2O - Saison 3 Episode 26 Remise des diplômes.mp4','H2O','serie',2006,3,26],
+  ['Stranger_Things_S05e07_Truefrench_Chapitre_Sept_Le_Pont_WEBRIP.mp4','Stranger Things','serie',undefined,5,7],
+  ['Dragon_Ball_Super_Beerus_S01E09_1080p_AMZN_WEB_DL_JPN.mkv','Dragon Ball Super : Beerus','serie',2026,1,9],
+  ['Erai_raws_Dragon_Ball_Super_Beerus_09_REPACK_1080p_CR_WEB_DL_AVC.mkv','Dragon Ball Super : Beerus','serie',2026,undefined,9],
+  ['DBS Beerus Episode 09','Dragon Ball Super : Beerus','serie',2026,undefined,9],
+  ['L-Homme-a-la-Hotte-HD-2026.mp4','L-Homme-a-la-Hotte',undefined,2026],
 ];
 for (const [input,query,kind,year,season,episode] of fixtures) test(`corpus : ${input}`, () => {
   const actual=parseCandidate(input);
@@ -354,6 +361,23 @@ test('la notation 1x01 distingue résolutions, ratios et fichiers contenant plus
  assert.equal(parseCandidate('Violetta 2011 S01E01.mp4').year,2011);
  assert.equal(parseCandidate('À la recherche du bonheur 2023.mp4').year,2023);
 });
+
+test('les séparateurs ne transforment pas les lots en un seul épisode et les versions explicites restent respectées',()=>{
+ assert.equal(parseCandidate('Stranger_Things_S05E05_S05E06.mp4').episode,undefined);
+ assert.equal(parseCandidate('H2O_2004_S01E01.mp4').year,2004);
+ assert.equal(parseCandidate('Dragon_Ball_Super_2015_S01E09.mkv').query,'Dragon Ball Super');
+ assert.equal(parseCandidate('Dragon_Ball_Super_2015_S01E09.mkv').year,2015);
+ assert.equal(parseCandidate('Dragon_Ball_Super_Beerus_2027_S02E01.mkv').year,2027);
+});
+
+test('Beerus reste une série distincte et un épisode inconnu ne reçoit pas de numéro certifié',()=>mockTmdb(async()=>{
+ const r=await resolvePublication({fileName:'Dragon_Ball_Super_Beerus_S01E09_1080p.mkv'});
+ assert.equal(r.titles[0].id,312359);assert.equal(r.titles[0].year,2026);
+ assert.equal(r.titles[0].episode,undefined);assert.equal(r.review[0].reason,'episode-non-verifie');
+},url=>{
+ if(url.pathname==='/3/tv/312359')return Response.json({id:312359,name:'Dragon Ball Super : Beerus',original_name:'ドラゴンボール超 ビルス',first_air_date:'2026-10-11'});
+ assert.equal(url.pathname,'/3/tv/312359/season/1/episode/9');return new Response(null,{status:404});
+}));
 
 test('Violetta 3x80 est validé par le détail Disney et son épisode, sans choisir le premier homonyme',()=>mockTmdb(async()=>{
  const r=await resolvePublication({text:'',fileName:'@SerieFilmBox Violetta 3x80.mp4'});

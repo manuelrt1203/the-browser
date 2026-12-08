@@ -1,14 +1,24 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 2 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 8 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
-## État actuel — 2 décembre 2026
+## État actuel — 8 décembre 2026
 
 - Production : grille régionale31pays appliquée sur /premium : pays confirmé→prix/devise, formule1/3/12mois. EUR4,57/13/50 ; XAF/XOF1500/4000/15000 ; autres monnaies selon la grille approuvée. Moyens vérifiés côté serveur : Stripe29pays, SasPay13pays ; Tunisie/Mauritanie sans moyen disponible pour le moment. Renouvellement manuel, Telegram/consentement obligatoires et anciens prix/durées préservés.
 - Contrôle privé des paiements le2décembre : ventes ouvertes, Stripe/SasPay vérifiés, maintenance fraîche. PREMIUM_SALES_ENABLED, STRIPE_LIVE_ENABLED, SASPAY_LIVE_ENABLED à1 en Production. Dernier déploiement applicatif vérifié Ready : dpl_2k6ECCGvzbhANjetBLnyV1Dabp6w (sourcea91ada6), moteur de reconnaissance version9 ; après l’audit de présence, inventaire public121titres (86films/35séries), Premium3séries, compte du responsable autorisé pour /liste et aucun parcours gratuit via le bot réactivé.
 - Les essais Sandbox/Stripe test sont distincts et fermés sur le domaine Production. SasPay Sandbox paiement→webhook→commande Redis testé, signature rétablie. Aucun paiement/débit Live de test n’a été déclenché par l’agent ; premier règlement humain et attribution Live complète restent à observer.
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :206tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version9 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
+
+## Dernières publications publiques — 8 décembre 2026
+
+Nouvel audit demandé par le responsable :1528publications publiques enregistrées, soit202de plus qu’au2décembre. Avant correction :126titres identifiés (87films/39séries),126cartes réelles,126liens principaux et1386liens de publications conformes. Ce résultat ne suffisait pas : des fichiers restaient sans association à leur fiche, et les anciens fichiers Dragon Ball Super Beerus étaient attribués à la série2015.
+
+Moteur version10 préparé : les numéros de saison/épisode sont extraits après normalisation des underscores/points ; les lots restent sans numéro unique. H2O fixé au corpus Just Add Water2006/2260 : ses3×26épisodes et les noms français des saisons2/3 ont été comparés à TMDB ; une année2004 explicite reste respectée. Alias Dragon Ball Super Beerus/DBS Beerus corrigés vers la série distincte312359/2026, jamais vers Dragon Ball Super2015/62715 ; détail et épisodes1–9 contrôlés. Les noms Erai_raws avec numéro nu avant résolution donnent un épisode sans inventer sa saison. Marqueur techniqueHD retiré du suffixe de fichier pour L’Homme à la hotte2026/1137888.
+
+Plan complet résolu et validé avant écriture, sauvegarde privée /tmp/public-dec8-fix-plan.json.66associations corrigées dans le seul index public :52H2O (51fichiers saisons2/3 + annonce),3Stranger ThingsS05E05–07/66732,10publicationsBeerus (9anciens fichiers mal attribués + variante09),1fichier L’Homme à la hotte1725. Dates/textes/fichiers/update_id conservés ; aucune publication Telegram modifiée ni média envoyé/téléchargé.215tests unitaires, parcours HTTP webhook/paiements isolé et build réussis ; lint0erreur,17avertissements dans l’outillage local de compétences.
+
+Le responsable confirme ensuite explicitement que la publication1584 vide correspond à H2OS03E05 « Les grandes idées ». Référence2260/2006 et épisode3×5 vérifiés auprès de TMDB puis sauvegardés sans inventer texte ni fileName :67associations corrigées au total,78épisodes H2O. Sauvegarde/confirmation privée /tmp/public-1584-owner-confirmed-dec8.json. Kraken2026 reste ambigu, clipAMV hors catalogue. La page publique Telegram ne permet pas de relire tout l’historique ; périmètre : index reçu par le bot et rendu réel, pas une preuve de vidéos/suppressions non signalées. getWebhookInfo200/ok,0mise à jour en attente et aucune dernière erreur au contrôle.
 
 ## Audit du canal public contre le site — 2 décembre 2026
 

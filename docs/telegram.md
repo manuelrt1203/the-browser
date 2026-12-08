@@ -251,3 +251,9 @@ Configuration vérifiée le19novembre2026 : TELEGRAM_COPY_ENABLED=1 en Productio
 Commande `/liste`, filtres films/séries et pagination réservés au propriétaire/opérateurs. Le Premium dispose d’un index séparé, alimenté par ses nouvelles publications et les reçus de copie confirmés ; aucun titre privé ajouté au site public. Fonctionnement, limites historiques et vérifications : [docs/telegram-lists.md](telegram-lists.md).
 
 Livraison finale :01a6f7e puis992e179 sur main, dpl_HdmWtrqnRWs1wXCxjgTsTRnAo7WW Ready sur le site public. 155 tests habituels,8 résultats Redis isolé et parcours HTTP webhook/paiements réussis ; lint, TypeScript et build réussis. Correspondances réelles vérifiées sans envoi : Chris88 vidéos et John Wick : Chapitre4 disponible.
+
+## Contrôle des nouveautés — 8 décembre 2026
+
+1528publications publiques reçues. Version10 du moteur : normalisation des séparateurs avant extraction saison/épisode, préservation des lots et des années explicites, H2O2006 (3×26épisodes) vérifié et distinct du téléfilm2004, suppression du suffixe techniqueHD. Dragon Ball Super : Beerus312359/2026 est distinct de Dragon Ball Super62715/2015 ; alias erroné supprimé. Les fichiers Erai_raws à épisode nu ne reçoivent pas de saison inventée.
+
+Simulation complète puis67associations ciblées corrigées, dates/textes/update_id conservés : H2O51fichiers + annonce + publication1584 confirmée par le responsable commeS03E05 ;3épisodes Stranger ThingsS05E05–07 ;10publicationsBeerus dont9mal attribuées ; fichier1725 L’Homme à la hotte. Aucun message ou média envoyé/modifié dans Telegram.215tests, HTTP webhook/paiements isolé et build réussis ; lint0erreur. Kraken2026 reste à préciser et le clipAMV reste hors catalogue. L’audit porte sur les métadonnées reçues et le vrai rendu du site, pas sur les suppressions/historiques non transmis par Telegram.

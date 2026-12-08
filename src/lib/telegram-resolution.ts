@@ -2,7 +2,7 @@ import { requestedTitles } from "../data/selection.ts";
 import { verifiedEpisodeSources, ownerVerifiedEpisodes, verifiedTitleSources } from "../data/telegram-corrections.ts";
 import type { Kind } from "../data/catalogue.ts";
 
-export const RESOLUTION_VERSION = 9;
+export const RESOLUTION_VERSION = 10;
 export type Reference = { kind: Kind; id: number; expectedTitle?: string; verifiedNames?: string[]; year?: number; season?: number; episode?: number; sourceEpisode?: { season: number; episode: number; verifiedBy: "owner" } };
 export type Candidate = { query: string; kind?: Kind; year?: number; season?: number; episode?: number };
 export type Pending = { input: string; reason: string; candidates?: { kind: Kind; id: number; title: string; year?: number }[] };
@@ -16,7 +16,8 @@ const aliases: Record<string, string> = {
   maitresdelunivers: "Les Maîtres de l’univers",
   adifferentworldt: "A Different World", aknightofthesevenkingdom: "A Knight of the Seven Kingdoms",
   houseofdragon: "House of the Dragon", houseofdagon: "House of the Dragon",
-  everybodyhateschris: "Tout le monde déteste Chris", dragonballsuperbeerus: "Dragon Ball Super",
+  everybodyhateschris: "Tout le monde déteste Chris",
+  dragonballsuperbeerus: "Dragon Ball Super : Beerus", dbsbeerus: "Dragon Ball Super : Beerus",
   nanatsunotaizai: "The Seven Deadly Sins", nantsunotaizai: "The Seven Deadly Sins",
   nanatsunotaizai4fundonoshinpan: "The Seven Deadly Sins",
   theapothecarydiaries: "Les Carnets de l’apothicaire", supermanandlois: "Superman et Loïs", supermanetlois: "Superman et Loïs",
@@ -41,20 +42,23 @@ const aliases: Record<string, string> = {
 
 export function parseCandidate(input: string): Candidate | null {
   let text = input.normalize("NFKC").replace(/\bS[Oo](?=\d)/g, "S0").trim();
+  // Release-group files can use a bare episode before the resolution. This
+  // identifies an episode without inventing a season absent from the source.
+  text = text.replace(/^Erai[ _.-]raws[ _.-](.+?)[ _.-](\d{2,3})[ _.-](?:REPACK[ _.-])?(?=\d{3,4}p[ _.-])/i, "$1 Episode $2 ");
   if (/^(?:synopsis\s*[^\p{L}\p{N}]*|[ée]pisodes?\s+\d+(?:\s*(?:et|à|,|-)?\s*\d+)*)$/iu.test(text)) return null;
   const label = text.replace(/^[^\p{L}\p{N}#]+/u, "");
   if (/^(?:(?:langue|taille|qualit[ée]|synopsis|code promo|disponible sur|rappel)\s*:|(?:bon|excellent) visionnage|tout(?:e?s)? nos (?:cha[iî]nes|canaux)|version convertie|cliqu(?:er|ez) sur le lien|accès à différents canaux|découvrez une sélection|l.accès est|ma cha[iî]ne youtube|veuillez|pour (?:faire appara[iî]tre|tout problème)|en cas de problème|mais comme|#film\s*\||(?:19|20)\d{2}\s*[‧·])/i.test(label)) return null;
   if (/(?:ajoute.*(?:dossier|canal)|abonnez|abonne[ -]+(?:toi|vous)|rejoignez|liens dans le canal|dossier complet)/i.test(text)) return null;
   if (!text || /^\d+$/.test(text) || /^(?:index-v\d+-a\d+(?:\.(?:mkv|mp4))?|sticker(?:[ .]webp)?)$/i.test(text) || /https?:\/\//i.test(text)) return null;
   if (/^la saison \d+ arrive bient[oô]t/iu.test(label)) return null;
-  const seasonEpisode = text.match(/\bS(?:aison)?\s*(\d+)\s*[|._ -]*(?:[ÉE]P?(?:ISODE)?)\s*(\d+)/i);
   const numbering = text.replace(/[._|]/g, " ");
+  const seasonEpisode = numbering.match(/\bS(?:aison)?\s*(\d+)\s*[|._ -]*(?:[ÉE]P?(?:ISODE)?)\s*(\d+)/i);
   // Two episode digits distinguish 1x01 from aspect ratios such as 16x9.
   const compact = numbering.match(/\b(\d{1,2})[x×](\d{2,3})\b/i);
-  const season = seasonEpisode?.[1] ?? compact?.[1] ?? text.match(/\bS(?:aison)?\s*(\d+)/i)?.[1];
-  const episode = seasonEpisode?.[2] ?? compact?.[2] ?? text.match(/\b[ÉE]P?(?:ISODE)?\s*[-:]?\s*(\d+)/i)?.[1];
-  const episodeTail = text.match(/\b(?:S(?:aison)?\s*\d+\s*[|._ -]*)?[ÉE]P?(?:ISODES?)?\s*[-:]?\s*\d+([\s\S]*)/i)?.[1] ?? (compact ? numbering.slice(compact.index! + compact[0].length) : undefined);
-  const multipleEpisodes = [...text.matchAll(/\bS\d+\s*[|._ -]*E\d+/gi)].length + [...numbering.matchAll(/\b\d{1,2}[x×]\d{2,3}\b/gi)].length > 1 || episodeTail !== undefined && /^\s*(?:\d+\s*)*(?:et|à|,|-)\s*\d+/i.test(episodeTail);
+  const season = seasonEpisode?.[1] ?? compact?.[1] ?? numbering.match(/\bS(?:aison)?\s*(\d+)/i)?.[1];
+  const episode = seasonEpisode?.[2] ?? compact?.[2] ?? numbering.match(/\b[ÉE]P?(?:ISODE)?\s*[-:]?\s*(\d+)/i)?.[1];
+  const episodeTail = numbering.match(/\b(?:S(?:aison)?\s*\d+\s*[|._ -]*)?[ÉE]P?(?:ISODES?)?\s*[-:]?\s*\d+([\s\S]*)/i)?.[1] ?? (compact ? numbering.slice(compact.index! + compact[0].length) : undefined);
+  const multipleEpisodes = [...numbering.matchAll(/\bS\d+\s*[|._ -]*E\d+/gi)].length + [...numbering.matchAll(/\b\d{1,2}[x×]\d{2,3}\b/gi)].length > 1 || episodeTail !== undefined && /^\s*(?:\d+\s*)*(?:et|à|,|-)\s*\d+/i.test(episodeTail);
   const year = numbering.match(/\b((?:19|20)\d{2})\b/)?.[1];
   const isFilm = /^\s*film\b/i.test(text);
   text = text.replace(/\.(?:mp4|mkv|avi|mov|mpg|mpeg|webm|m4v|ts)$/i, "")
@@ -72,7 +76,7 @@ export function parseCandidate(input: string): Candidate | null {
     .replace(/\b\d{1,2}[x×]\d{2,3}\b.*$/i, "")
     .replace(/\b[ÉE]P?(?:ISODE)?\s*[-:]?\s*\d+(?:\s*(?:et|à|,|-)\s*\d+)*\s*/gi, " ")
     .replace(/\b(?:19|20)\d{2}\b/g, " ")
-    .replace(/\b(?:film\s+complet|vfq?|vostfr|french|truefrench|multi|hdcam|hdtv|web[ -]?rip|web[ -]?dl|webrip|h26[45]|x26[45]|\d{3,4}p|galaxy)\b.*$/i, "")
+    .replace(/\b(?:film\s+complet|vfq?|vostfr|french|truefrench|multi|hd|hdcam|hdtv|web[ -]?rip|web[ -]?dl|webrip|h26[45]|x26[45]|\d{3,4}p|galaxy)\b.*$/i, "")
     .replace(/\s+(?:saison finale?|le final de la saison).*$/i, "")
     .replace(/\bfilm\s*$/i, "")
     .replace(/\bFR\s*$/i, "")

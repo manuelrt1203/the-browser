@@ -25,6 +25,9 @@ export const requestedTitles: RequestedTitle[] = [
   { kind: "film", title: "Brothers", year: 2009, id: 7445, cast: ["Tobey Maguire"] },
   { kind: "serie", title: "Carrie" },
   { kind: "serie", title: "Dragon Ball Super", year: 2015 },
+  { kind: "serie", title: "Dragon Ball Super : Beerus", id: 312359, year: 2026 },
+  // The public corpus includes Just Add Water and its three 26-episode seasons.
+  { kind: "serie", title: "H2O", id: 2260, year: 2006, aliases: ["H2O: Just Add Water"] },
   { kind: "serie", title: "Squid Game", id: 93405, year: 2021, aliases: ["Squid Game"] },
   { kind: "serie", title: "Tout le monde déteste Chris", id: 252, year: 2005, aliases: ["Tout le monde déteste Chris"] },
   { kind: "film", title: "Flashpoint", year: 2007 },
