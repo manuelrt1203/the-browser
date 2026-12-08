@@ -259,3 +259,7 @@ Livraison finale :01a6f7e puis992e179 sur main, dpl_HdmWtrqnRWs1wXCxjgTsTRnAo7WW
 Simulation complète puis67associations ciblées corrigées, dates/textes/update_id conservés : H2O51fichiers + annonce + publication1584 confirmée par le responsable commeS03E05 ;3épisodes Stranger ThingsS05E05–07 ;10publicationsBeerus dont9mal attribuées ; fichier1725 L’Homme à la hotte. Aucun message ou média envoyé/modifié dans Telegram.215tests, HTTP webhook/paiements isolé et build réussis ; lint0erreur. Kraken2026 reste à préciser et le clipAMV reste hors catalogue. L’audit porte sur les métadonnées reçues et le vrai rendu du site, pas sur les suppressions/historiques non transmis par Telegram.
 
 Livré : mainf392cf3, dpl_kMd6CQ1PaTk7RrqFrA1ANWVFNiCe Ready. Contrôle réel126cartes,126liens principaux et1444liens de publications conformes ; Chromium5fiches/affiches/liens, H2O78épisodes et Stranger ThingsS05E05–07.
+
+## Kraken français confirmé — 8 décembre 2026
+
+Confirmation du responsable : Kraken2026 est le film d’horreur français TMDB1571766, pays/langue/genre/année vérifiés. Associations1206/1207 corrigées dans le seul index public ; pas de préférence globale pour ce titre homonyme. Cache invalidé200 ;127titres,127cartes et1446liens de publications conformes. Chromium : affiche et lien1207, ancien Kraken2025/1258151 distinct et conservé. Aucun code applicatif modifié ni média envoyé/téléchargé. La précédente ambiguïté Kraken2026 est résolue.
