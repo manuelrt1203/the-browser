@@ -10,7 +10,17 @@ Mise à jour : 9 décembre 2026. Ce document décrit les décisions du propriét
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :224tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version10 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
 
-## Organisation des deux canaux — 9 décembre 2026 (en cours)
+## Rectification prioritaire : légendes uniquement — 9 décembre 2026
+
+Le responsable annule explicitement les sommaires, rubriques « Autres publications », affiches de navigation et listes d’épisodes ajoutées. Il précise vouloir seulement des légendes propres, en laissant les épisodes et leur ordre tels quels. Cette instruction remplace le choix de méthode précédent et toutes les propositions de sommaires ci-dessous, qui sont historiques. Ne jamais recréer ces ajouts ni reprendre l’ancienne file sans nouvelle instruction.
+
+Intervention réelle terminée :168messages nouvellement créés par notre traitement supprimés (150public,18Premium), identifiés uniquement par reçus confirmés et IDs postérieurs au début de l’intervention. Aucun message d’origine supprimé. Deux affiches publiques d’origine réutilisées sont conservées, remises à leur simple légende canonique et débarrassées des boutons de navigation. Les vidéos, leur ordre et les légendes déjà corrigées sont conservés ; aucune republication ni renommage du fichier attaché.
+
+Traitement automatique entièrement arrêté : file active vide,1303tâches restantes archivées dans une clé privée cancelled-layout-2026-12-09 et sauvegarde /tmp/organisation-cancelled-layout-pending.json ; elles ne sont pas remises en file. Reçus d’ajouts marqués removed/restored, liens de sommaires retirés du statut. Vérification des épingles et de la protection des deux canaux après suppression. Rapport /workspace/retrait-sommaires-telegram.json ; manifeste/reçus détaillés privés /tmp/organisation-layout-removal-manifest.json et /tmp/organisation-layout-removal-result.json.
+
+Le worker est limité aux éditions de légendes : tâches index/poster/pin refusées, méthodes send/copy/delete/pin désactivées. Les outils de planification ne construisent plus de sommaires. L’ordonnanceur de copie d’origine reste actif pour son service normal, sans travail d’organisation à exécuter. Ne pas supprimer les corrections de reconnaissance Blacklist, les références vérifiées ni la conservation de métadonnées Premium, qui sont indépendantes des sommaires. La simulation privée de récupération The Ark n’a pas été appliquée.
+
+## Organisation des deux canaux — 9 décembre 2026 (historique annulé)
 
 Le responsable demande des noms uniformes pour affiches/vidéos et un classement par série/saison. Après l’aperçu /workspace/apercu-classement-telegram.md et explication des limites Telegram, il choisit explicitement « Légendes et sommaires » : conserver les publications, leurs positions et leurs liens ; aucune republication des vidéos ni suppression d’originaux. Le vrai nom de fichier téléchargé n’est pas renommable sur place via Bot API et n’est pas annoncé comme modifié.
 

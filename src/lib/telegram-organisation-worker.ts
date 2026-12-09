@@ -2,8 +2,7 @@ import {randomUUID,createHash} from "node:crypto";
 import {premiumRedisCommand} from "./premium-redis.ts";
 import {saveChannelPost,type ChannelPost} from "./telegram-store.ts";
 import {savePremiumListPost} from "./telegram-list.ts";
-import {indexPages,titleLabel, type OrganisedTitle} from "./telegram-organisation.ts";
-import {telegramMessageUrl} from "./catalogue-links.ts";
+import type {OrganisedTitle} from "./telegram-organisation.ts";
 
 export const ORGANISATION_PREFIX="the-browser:{telegram-organisation}:organisation-2026-12-09";
 export type OrganisationTask={id:string;channel:string;type:"caption"|"index"|"poster"|"pin";messageId?:number;caption?:string;before?:ChannelPost;
@@ -11,15 +10,12 @@ export type OrganisationTask={id:string;channel:string;type:"caption"|"index"|"p
 type ApiResult={message_id?:number;edit_date?:number;caption?:string;text?:string;photo?:unknown;document?:{file_name?:string};video?:{file_name?:string}};
 export class OrganisationApiError extends Error {readonly code:string;readonly retryAfter:number;constructor(code:string,retryAfter=0){super(code);this.code=code;this.retryAfter=retryAfter;}}
 export function organisationTaskValid(t:OrganisationTask,env=process.env){
- if(!t||!/^[-a-zA-Z0-9_:]{1,160}$/.test(t.id)||typeof t.channel!=="string"||!/^-[1-9]\d+$/.test(t.channel))return false;
- if(![env.TELEGRAM_CHANNEL_ID,env.TELEGRAM_PREMIUM_CHANNEL_ID].includes(t.channel))return false;
- if(t.type==="caption")return Number.isSafeInteger(t.messageId)&&t.messageId!>0&&typeof t.caption==="string"&&t.caption.length<=1024&&!!t.before&&t.before.messageId===t.messageId&&Number.isSafeInteger(t.before.version)&&Number.isSafeInteger(t.before.updateId)&&typeof t.before.text==="string"&&Boolean(t.before.titles.length);
- if(!t.slot||!/^[-a-zA-Z0-9_:]{1,160}$/.test(t.slot))return false;
- if(t.type==="index")return typeof t.heading==="string"&&Array.isArray(t.links)&&t.links.length>0&&t.links.every(l=>typeof l.label==="string"&&l.label.length<=200&&(Boolean(l.slot)!==Boolean(l.url))&&(!l.url||l.url.startsWith(telegramMessageUrl(t.channel,1)!.slice(0,-1))));
- if(t.type==="poster")return Boolean(t.title&&t.buttons?.length)&&(!t.photo||/^https:\/\/image\.tmdb\.org\/t\/p\/w780\/[A-Za-z0-9_.-]+$/.test(t.photo));
- return t.type==="pin";
+ // The owner cancelled all channel layout/navigation. Only caption edits may run.
+ return Boolean(t&&t.type==="caption"&&/^[-a-zA-Z0-9_:]{1,160}$/.test(t.id)&&
+   [env.TELEGRAM_CHANNEL_ID,env.TELEGRAM_PREMIUM_CHANNEL_ID].includes(t.channel)&&
+   Number.isSafeInteger(t.messageId)&&t.messageId!>0&&typeof t.caption==="string"&&t.caption.length<=1024&&
+   t.before&&t.before.messageId===t.messageId&&Number.isSafeInteger(t.before.version)&&Number.isSafeInteger(t.before.updateId)&&typeof t.before.text==="string"&&t.before.titles.length);
 }
-const receipt=(channel:string,slot:string)=>`${ORGANISATION_PREFIX}:index:${channel}:${slot}`;
 const captionReceipt=(t:OrganisationTask)=>`${ORGANISATION_PREFIX}:caption:${t.channel}:${t.messageId}:${createHash('sha256').update(t.caption!).digest('hex').slice(0,20)}`;
 /** Preserve the verified identity/numbering when Telegram echoes our own edit.
  * Exact caption + original filename guard against reusing it for another file. */
@@ -33,6 +29,7 @@ export async function verifiedOrganisationCaption(input:{channel:string;messageI
  return {titles:refs,pending:[],review:[],ignored:[]};
 }
 export async function organisationApi(method:string,body:Record<string,unknown>,env=process.env):Promise<ApiResult>{
+ if(!["editMessageCaption","editMessageText"].includes(method))throw new OrganisationApiError("METHOD_DISABLED");
  if(![env.TELEGRAM_CHANNEL_ID,env.TELEGRAM_PREMIUM_CHANNEL_ID].includes(String(body.chat_id)))throw new OrganisationApiError("CHANNEL_INVALID");
  let response,data;
  try{response=await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),redirect:"error",signal:AbortSignal.timeout(8000)});data=await response.json();}catch{throw new OrganisationApiError("UNCERTAIN");}
@@ -53,7 +50,7 @@ export function organisationWorker(overrides:Partial<{redis:typeof premiumRedisC
   const lock=ORGANISATION_PREFIX+":lock",owner=randomUUID();
   if(await d.redis(["SET",lock,owner,"NX","EX",180])!=="OK")return {busy:true};
   const deadline=d.now()+budget;let done=0;
-  async function slotUrl(channel:string,slot:string){const raw=await d.redis(["GET",receipt(channel,slot)]);const r=raw?JSON.parse(String(raw)):null;if(r?.status!=="sent"||!Number.isSafeInteger(r.messageId))throw new OrganisationApiError("DEPENDENCY_MISSING");return telegramMessageUrl(channel,r.messageId)!;}
+
   try{
    const delay=Number(await d.redis(["GET",ORGANISATION_PREFIX+":not-before"]))-d.now();
    if(delay>0){if(delay>Math.min(15000,budget-10000))return {waiting:true};await d.pause(delay+500);}
@@ -84,34 +81,6 @@ export function organisationWorker(overrides:Partial<{redis:typeof premiumRedisC
         if(r.photo)await d.redis(["SET",`${ORGANISATION_PREFIX}:poster-candidate:${t.channel}:${p.titles[0].kind}-${p.titles[0].id}`,String(t.messageId),"NX"]);
         await d.redis(["HINCRBY",stats,t.channel===env.TELEGRAM_CHANNEL_ID?"publicCaptions":"premiumCaptions",1]);
        }
-      }
-     }else if(t.type==="pin"){
-      const url=await slotUrl(t.channel,t.slot!);await d.api("pinChatMessage",{chat_id:t.channel,message_id:Number(url.split('/').at(-1)),disable_notification:true},env);
-      await d.redis(["HSET",stats,t.channel===env.TELEGRAM_CHANNEL_ID?"publicRoot":"premiumRoot",url]);
-     }else{
-      const key=receipt(t.channel,t.slot!),existing=await d.redis(["GET",key]);
-      if(existing&&JSON.parse(String(existing)).status!=="sent")throw new OrganisationApiError("SEND_UNCERTAIN");
-      const refreshId=existing&&t.refresh?JSON.parse(String(existing)).messageId:undefined;
-      if(!existing||refreshId){
-       let method="sendMessage",body:Record<string,unknown>={};
-       if(t.type==="index"){
-        const links=[];for(const l of t.links!)links.push({label:l.label,url:l.url??await slotUrl(t.channel,l.slot!)});
-        const pages=indexPages(t.heading!,links);if(pages.length!==1)throw new OrganisationApiError("PAGE_TOO_LARGE");
-        body={text:pages[0],parse_mode:"HTML",link_preview_options:{is_disabled:true}};
-       }else{
-        const rows=[];for(const b of t.buttons!)rows.push([{text:b.label,url:await slotUrl(t.channel,b.slot)}]);
-        const caption=`📺 ${titleLabel(t.title!)}\n\nChoisissez une saison ou une rubrique ci-dessous.${t.photo?'\nAffiche : TMDB':''}`;
-        const candidate=await d.redis(["GET",`${ORGANISATION_PREFIX}:poster-candidate:${t.channel}:${t.title!.kind}-${t.title!.id}`]);
-        if(candidate){method="editMessageCaption";body={message_id:Number(candidate),caption,reply_markup:{inline_keyboard:rows}};}
-        else{method=t.photo?"sendPhoto":"sendMessage";body={...(t.photo?{photo:t.photo,caption}:{text:caption}),reply_markup:{inline_keyboard:rows}};}
-       }
-       if(refreshId){method=t.type==="index"||!t.photo?"editMessageText":"editMessageCaption";body.message_id=refreshId;delete body.photo;}
-       else if(await d.redis(["SET",key,JSON.stringify({status:"sending"}),"NX"])!=="OK")throw new OrganisationApiError("SEND_UNCERTAIN");
-       let r:ApiResult;
-       try{r=await d.api(method,{chat_id:t.channel,...(method.startsWith('send')?{disable_notification:true,protect_content:true}:{}),...body},env);}
-       catch(error){if(error instanceof OrganisationApiError&&error.code==="RATE_LIMIT"&&!refreshId)await d.redis(["DEL",key]);throw error;}
-       const id=r.message_id??body.message_id;if(!Number.isSafeInteger(id)||Number(id)<1)throw new OrganisationApiError("SEND_UNCERTAIN");
-       await d.redis(["SET",key,JSON.stringify({status:"sent",messageId:id})]);await d.redis(["HINCRBY",stats,"indexMessages",1]);
       }
      }
     }catch(error){

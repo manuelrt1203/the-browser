@@ -7,13 +7,12 @@ import {premiumRedisCommand as redis} from '../src/lib/premium-redis.ts';
 import {savePremiumListPost,inventoryTitles} from '../src/lib/telegram-list.ts';
 import {premiumExportPosts} from '../src/lib/telegram-premium-import.ts';
 import {tmdbRequest,parseCandidate} from '../src/lib/telegram-resolution.ts';
-import {canonicalCaption,episodeNumber,titleLabel,indexPages,seasonLinks,recoverEpisode} from '../src/lib/telegram-organisation.ts';
-import {telegramMessageUrl} from '../src/lib/catalogue-links.ts';
+import {canonicalCaption,episodeNumber,recoverEpisode} from '../src/lib/telegram-organisation.ts';
 
 const args=process.argv.slice(2),apply=args.includes('--apply');
 const option=(flag,fallback)=>args.includes(flag)?args[args.indexOf(flag)+1]:fallback;
 const file=option('--plan','/tmp/telegram-organisation-plan.json'),phase=option('--phase','all');
-assert.ok(['all','captions','indexes'].includes(phase));
+assert.ok(['all','captions'].includes(phase),'Seules les légendes sont autorisées.');
 const source=process.env.TELEGRAM_CHANNEL_ID,target=process.env.TELEGRAM_PREMIUM_CHANNEL_ID;
 assert.equal(source,'-1004339801492');assert.equal(target,'-1003958043288');
 const maintenance={...process.env,VERCEL:'1',VERCEL_ENV:'production',TELEGRAM_LIST_ENABLED:'1'};
@@ -23,7 +22,7 @@ const channels=[source,target],prefix=`the-browser:{telegram-organisation}:${run
 const video=p=>/\.(mp4|mkv|avi|mov|webm|m4v|mpeg|mpg|ts)$/i.test(p.fileName??p.text??'');
 let lastCall=0;
 async function telegram(method,body){
- assert.ok(['getMe','getChat','getChatMember','editMessageCaption','editMessageText','sendMessage','sendPhoto','pinChatMessage'].includes(method));
+ assert.ok(['getMe','getChat','getChatMember','editMessageCaption','editMessageText'].includes(method));
  if(body.chat_id!==undefined)assert.ok(channels.includes(String(body.chat_id)));
  for(let attempt=0;attempt<6;attempt++){
   await pause(Math.max(0,lastCall+250-Date.now()));lastCall=Date.now();
@@ -95,7 +94,7 @@ if(!apply){
  try{
   for(const channelPlan of plan.channels){
    const {channel,kind}=channelPlan;
-   if(phase!=='indexes')for(const e of channelPlan.edits){
+   for(const e of channelPlan.edits){
     assert.ok(Number.isSafeInteger(e.messageId)&&e.messageId>0&&typeof e.caption==='string'&&e.caption.length<=1024);
     const key=`${prefix}:caption:${channel}:${e.messageId}:${hash(e.caption)}`;
     if(await redis(['GET',key]))continue;
@@ -121,36 +120,7 @@ if(!apply){
     report.captions.push(receipt);await checkpoint();
     if(report.captions.length%25===0)console.log(JSON.stringify({captionsDone:report.captions.length,skipped:report.skipped.length,channel:kind}));
    }
-   if(phase==='captions')continue;
-   async function publish(slot,method,body){
-    const key=`${prefix}:index:${channel}:${slot}`,old=await redis(['GET',key]);if(old){const r=JSON.parse(old);if(r.status!=='sent')throw Error('INDEX_UNCERTAIN_RECONCILE_FIRST');return r.messageId;}
-    assert.equal(await redis(['SET',key,JSON.stringify({status:'sending',slot}),'NX']),'OK');
-    const result=await telegram(method,{chat_id:channel,disable_notification:true,protect_content:true,...body});assert.ok(Number.isSafeInteger(result.message_id)&&result.message_id>0);
-    await redis(['SET',key,JSON.stringify({status:'sent',messageId:result.message_id})]);report.indexes.push({kind,slot,messageId:result.message_id});await checkpoint();await pause(1100);return result.message_id;
-   }
-   const roots=[];
-   for(const g of channelPlan.groups){
-    if(g.kind==='film'){
-      const entries=[...g.entries].sort((a,b)=>Number(b.hasMedia)-Number(a.hasMedia)||a.messageId-b.messageId);if(entries.length)roots.push({label:`🎬 ${titleLabel(g)}`,url:telegramMessageUrl(channel,entries[0].messageId)});continue;
-    }
-    const links=seasonLinks(channel,g.entries),seasons=[...new Set(links.map(e=>e.season))],buttons=[];
-    for(const season of seasons){const rows=links.filter(e=>e.season===season),pages=indexPages(`${titleLabel(g)} · Saison ${String(season).padStart(2,'0')}`,rows);
-      for(let i=0;i<pages.length;i++){const id=await publish(`${g.kind}-${g.id}-s${season}-p${i}`,'sendMessage',{text:pages[i],parse_mode:'HTML',link_preview_options:{is_disabled:true}});buttons.push([{text:`Saison ${season}${pages.length>1?' · '+(i+1):''} · ${rows.length} épisodes`,url:telegramMessageUrl(channel,id)}]);}
-    }
-    const numbered=new Set(links.map(e=>e.messageId));const other=[...new Set(g.entries.filter(e=>!numbered.has(e.messageId)&&!episodeNumber(e.ref)).map(e=>e.messageId))];
-    if(other.length){const pages=indexPages(`${titleLabel(g)} · Autres publications`,other.map(id=>({label:`Publication ${id}`,url:telegramMessageUrl(channel,id)})));for(let i=0;i<pages.length;i++){const id=await publish(`${g.kind}-${g.id}-other-${i}`,'sendMessage',{text:pages[i],parse_mode:'HTML',link_preview_options:{is_disabled:true}});buttons.push([{text:`Autres publications${pages.length>1?' · '+(i+1):''}`,url:telegramMessageUrl(channel,id)}]);}}
-    const caption=`📺 ${titleLabel(g)}\n${seasons.length} saison(s) · ${links.length} épisode(s) identifiés\n\nChoisissez une saison ci-dessous.${g.poster?'\nAffiche : TMDB':''}`;
-    const existingPoster=report.captions.find(r=>r.kind===kind&&r.titleKind===g.kind&&r.titleId===g.id&&r.mediaKind==='photo');
-    let messageId;
-    if(existingPoster){messageId=existingPoster.messageId;await telegram('editMessageCaption',{chat_id:channel,message_id:messageId,caption,reply_markup:{inline_keyboard:buttons}});}
-    else messageId=await publish(`${g.kind}-${g.id}-poster`,g.poster?'sendPhoto':'sendMessage',{...(g.poster?{photo:g.poster,caption}:{text:caption}),reply_markup:{inline_keyboard:buttons}});
-    roots.push({label:`📺 ${titleLabel(g)}`,url:telegramMessageUrl(channel,messageId)});
-   }
-   const pages=indexPages(`The Browser · ${kind==='public'?'Catalogue gratuit':'Catalogue Premium'}`,roots);
-   const rootIds=[];for(let i=0;i<pages.length;i++)rootIds.push(await publish(`root-${i}`,'sendMessage',{text:pages[i],parse_mode:'HTML',link_preview_options:{is_disabled:true}}));
-   if(rootIds.length>1){const first=roots.map((_,i)=>i);assert.ok(first.length);const nav=rootIds.map((id,i)=>[{text:`Catalogue · page ${i+1}/${rootIds.length}`,url:telegramMessageUrl(channel,id)}]);const id=await publish('root-navigation','sendMessage',{text:`The Browser · ${kind==='public'?'Catalogue gratuit':'Catalogue Premium'}\n\nFilms et séries, classés par titre.`,reply_markup:{inline_keyboard:nav}});rootIds.unshift(id);}
-   await telegram('pinChatMessage',{chat_id:channel,message_id:rootIds[0],disable_notification:true});report.roots.push({kind,url:telegramMessageUrl(channel,rootIds[0])});await checkpoint();
   }
-  console.log(JSON.stringify({complete:true,captions:report.captions.length,skipped:report.skipped.length,indexMessages:report.indexes.length,roots:report.roots}));
+  console.log(JSON.stringify({complete:true,captions:report.captions.length,skipped:report.skipped.length}));
  }finally{clearInterval(heartbeat);await redis(['EVAL',"if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end return 0",1,lock,owner]);}
 }

@@ -275,3 +275,7 @@ Les429 suspendent durablement la tâche ; une réponse incertaine à une nouvell
 ### Complément de reconnaissance et échos d’édition
 
 Version11 : préfixes Série/Wiflix, label explicite de série et numéro SxxExx sur une autre ligne du même message. Blacklist2013/46952 :135vidéos + affiche rétablies,218épisodes uniques sur10saisons vérifiés, pas de déduction par voisinage. Le worker accepte un rafraîchissement idempotent des sommaires déjà confirmés et conserve leurs IDs. Reçus d’édition liés à la légende et au fichier exacts pour éviter qu’un écho Telegram ne perde les associations ou numéros corrigés. Un changement de fichier invalide le reçu ; une édition humaine plus récente n’est pas écrasée.224tests unitaires,24résultats Redis listes/organisation, HTTP et build/lint validés.
+
+## Annulation des sommaires — instruction du propriétaire, 9 décembre 2026
+
+Légendes uniquement ; laisser les épisodes et leur ordre tels quels. Tous les ajouts de navigation ont été retirés :168nouveaux messages (150public/18Premium), zéro original supprimé, deux affiches originales conservées et boutons retirés. Traitement arrêté et file active vide ; ancien travail archivé, ne pas le reprendre automatiquement. Les paragraphes sur la création de sommaires sont historiques et annulés. Le worker et les outils sont limités aux légendes ; aucune tâche d’index, affiche de navigation ou épinglage n’est autorisée. Les légendes déjà corrigées et les corrections d’identification restent en place.
