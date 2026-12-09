@@ -9,6 +9,7 @@ import { hasTelegramWebhookSecret, validTelegramWebhookSecret } from "@/lib/tele
 import { after } from "next/server";
 import { telegramCopyService } from "@/lib/telegram-copy";
 import {telegramListService, telegramListEnabled, savePremiumListPost} from "@/lib/telegram-list";
+import {verifiedOrganisationCaption} from "@/lib/telegram-organisation-worker";
 
 export const maxDuration = 300;
 
@@ -68,7 +69,8 @@ export async function POST(request: Request) {
     const entities = post.entities ?? post.caption_entities ?? [];
     if (fileName !== undefined && typeof fileName !== "string") return new Response(null, { status: 400 });
     const links = Array.isArray(entities) ? entities.filter((e) => e?.type === "text_link" && typeof e.url === "string").map((e) => e.url) : [];
-    const parsed = await resolvePublication({ text, fileName, links, channelId: String(post.chat.id), messageId: post.message_id });
+    const parsed = await verifiedOrganisationCaption({text,fileName,channel:String(post.chat.id),messageId:post.message_id}) ??
+      await resolvePublication({ text, fileName, links, channelId: String(post.chat.id), messageId: post.message_id });
     const indexed = {
       messageId: post.message_id,
       version: post.edit_date ?? post.date,

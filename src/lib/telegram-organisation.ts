@@ -19,7 +19,7 @@ export async function recoverEpisode<T extends {text?:string;fileName?:string;ti
   if(post.titles.length!==1||post.titles[0].kind!=="serie"||episodeNumber(post.titles[0]))return post;
   const ref=post.titles[0],names=[ref.expectedTitle,...(ref.verifiedNames??[])].filter((s):s is string=>Boolean(s)).map(normalizeTitle);
   const candidates=[post.text,post.fileName].filter((s):s is string=>Boolean(s)).map(parseCandidate).filter(c=>c?.season!==undefined&&c.episode!==undefined);
-  if(!candidates.length||candidates.some(c=>!names.includes(normalizeTitle(c!.query))))return post;
+  if(!candidates.length||candidates.some(c=>!names.includes(normalizeTitle(c!.query))||c!.year!==undefined&&ref.year!==undefined&&c!.year!==ref.year))return post;
   const numbers=new Set(candidates.map(c=>`${c!.season}:${c!.episode}`));if(numbers.size!==1)return post;
   const candidate=candidates[0]!;
   const e=await request<{season_number:number;episode_number:number}>(`/tv/${ref.id}/season/${candidate.season}/episode/${candidate.episode}`);

@@ -2,7 +2,7 @@ import { requestedTitles } from "../data/selection.ts";
 import { verifiedEpisodeSources, ownerVerifiedEpisodes, verifiedTitleSources } from "../data/telegram-corrections.ts";
 import type { Kind } from "../data/catalogue.ts";
 
-export const RESOLUTION_VERSION = 10;
+export const RESOLUTION_VERSION = 11;
 export type Reference = { kind: Kind; id: number; expectedTitle?: string; verifiedNames?: string[]; year?: number; season?: number; episode?: number; sourceEpisode?: { season: number; episode: number; verifiedBy: "owner" } };
 export type Candidate = { query: string; kind?: Kind; year?: number; season?: number; episode?: number };
 export type Pending = { input: string; reason: string; candidates?: { kind: Kind; id: number; title: string; year?: number }[] };
@@ -42,6 +42,7 @@ const aliases: Record<string, string> = {
 
 export function parseCandidate(input: string): Candidate | null {
   let text = input.normalize("NFKC").replace(/\bS[Oo](?=\d)/g, "S0").trim();
+  text = text.replace(/^[^\p{L}\p{N}@#]+(?=(?:s[ée]rie|film)\s*:)/iu, "");
   // Release-group files can use a bare episode before the resolution. This
   // identifies an episode without inventing a season absent from the source.
   text = text.replace(/^Erai[ _.-]raws[ _.-](.+?)[ _.-](\d{2,3})[ _.-](?:REPACK[ _.-])?(?=\d{3,4}p[ _.-])/i, "$1 Episode $2 ");
@@ -61,10 +62,14 @@ export function parseCandidate(input: string): Candidate | null {
   const multipleEpisodes = [...numbering.matchAll(/\bS\d+\s*[|._ -]*E\d+/gi)].length + [...numbering.matchAll(/\b\d{1,2}[x×]\d{2,3}\b/gi)].length > 1 || episodeTail !== undefined && /^\s*(?:\d+\s*)*(?:et|à|,|-)\s*\d+/i.test(episodeTail);
   const year = numbering.match(/\b((?:19|20)\d{2})\b/)?.[1];
   const isFilm = /^\s*film\b/i.test(text);
+  const isSeries = /^\s*s[ée]rie(?:\s|:)/i.test(text);
   text = text.replace(/\.(?:mp4|mkv|avi|mov|mpg|mpeg|webm|m4v|ts)$/i, "")
     .replace(/\[[^\]]*\]/g, " ").replace(/@[\p{L}\p{N}_]+@/gu, " ").replace(/@[\p{L}\p{N}_]+/gu, " ")
     .replace(/(?:Oxtorrent[ ._]Com|Torrent911[ ._](?:com|org))/gi, " ")
     .replace(/[._|]/g, " ")
+    .replace(/^\s*(?:s[ée]rie|film)\s*:\s*/i, "")
+    .replace(/^\s*s[ée]rie\s+/i, "")
+    .replace(/^\s*Wiflix\s*[- ]+\s*/i, "")
     .replace(/\([^)]*\)/g, " ")
     .replace(/(\d+)(?:ème|eme)/gi, "$1e")
     .replace(/^\s*F\s+(?=John Wick)/i, "")
@@ -85,7 +90,7 @@ export function parseCandidate(input: string): Candidate | null {
   const key = normalizeTitle(text);
   text = key === "thepunisher" && (season || episode) ? "Marvel’s The Punisher" : aliases[key] ?? text;
   const known = requestedTitles.filter((t) => [t.title.replace(/\s*\(\d{4}\)$/, ""), ...(t.aliases ?? [])].some((name) => normalizeTitle(name) === normalizeTitle(text)));
-  let kind: Kind | undefined = season || episode ? "serie" : isFilm ? "film" : undefined;
+  let kind: Kind | undefined = season || episode || isSeries ? "serie" : isFilm ? "film" : undefined;
   let inferredYear = year ? Number(year) : undefined;
   if (known.length === 1 && (!kind || known[0].kind === kind)) {
     text = known[0].title.replace(/\s*\(\d{4}\)$/, "");
@@ -226,8 +231,14 @@ export async function resolvePublication(
 ): Promise<Resolution> {
   const result: Resolution = { titles: [], pending: [], review: [], ignored: [] };
   const captionLines = (input.text ?? "").split(/\r?\n/).flatMap((line) => !/https?:\/\//i.test(line) && line.includes(" / ") ? line.split(" / ") : [line]);
+  // Only an explicit single SERIES label may supply context for a separate
+  // single Sxx Exx line. Neighbouring Telegram messages are never consulted.
+  const labelledSeries = captionLines.flatMap(line=>{const m=line.match(/^[^\p{L}\p{N}]*s[ée]rie\s*:\s*(.+)$/iu);return m?[m[1]]:[];});
+  const labelledEpisodes = captionLines.flatMap(line=>{const m=line.match(/^[^\p{L}\p{N}]*S(?:aison)?\s*(\d+)\s*[-._| ]*E(?:p(?:isode)?)?\s*(\d+)\s*$/iu);return m?[`${Number(m[1])}:${Number(m[2])}`]:[];});
+  const numbers = [...new Set(labelledEpisodes)];
+  const derived = labelledSeries.length===1 && numbers.length===1 ? [`${labelledSeries[0]} S${numbers[0].split(":")[0]}E${numbers[0].split(":")[1]}`] : [];
   const metadataYears = [...new Set(captionLines.flatMap((line) => { const match = line.trim().match(/^((?:19|20)\d{2})\s*[‧·]/); return match ? [Number(match[1])] : []; }))];
-  const texts = [...new Set([input.fileName ?? "", ...captionLines, ...(input.links ?? [])].map((s) => s.trim()).filter(Boolean))];
+  const texts = [...new Set([input.fileName ?? "", ...captionLines, ...derived, ...(input.links ?? [])].map((s) => s.trim()).filter(Boolean))];
   const explicit = texts.flatMap((line) => [...line.matchAll(/https:\/\/(?:www\.)?themoviedb\.org\/(movie|tv)\/(\d+)(?=$|[\s/?#-])/g)]);
   if (explicit.length) {
     const seen = new Set<string>();

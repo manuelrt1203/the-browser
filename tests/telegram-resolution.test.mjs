@@ -46,6 +46,8 @@ const fixtures = [
   ['Erai_raws_Dragon_Ball_Super_Beerus_09_REPACK_1080p_CR_WEB_DL_AVC.mkv','Dragon Ball Super : Beerus','serie',2026,undefined,9],
   ['DBS Beerus Episode 09','Dragon Ball Super : Beerus','serie',2026,undefined,9],
   ['L-Homme-a-la-Hotte-HD-2026.mp4','L-Homme-a-la-Hotte',undefined,2026],
+  ['Serie_Blacklist_saison_2_épisode_3_Streaming_en_VF_et_VOSTFR.mp4','Blacklist','serie',2013,2,3],
+  ['📺 SÉRIE : THE BLACKLIST','Blacklist','serie',2013],
 ];
 for (const [input,query,kind,year,season,episode] of fixtures) test(`corpus : ${input}`, () => {
   const actual=parseCandidate(input);
@@ -59,6 +61,12 @@ for (const [input,query,kind,year,season,episode] of fixtures) test(`corpus : ${
 
 test('les fichiers auxiliaires et appels promotionnels ne sont pas des titres', () => {
   for (const input of ['index-v1-a1','sticker webp','AJOUTE NOTRE DOSSIER COMPLET','1.mp4','https://t.me/addlist/test']) assert.equal(parseCandidate(input),null,input);
+});
+test('une légende explicite fournit le titre et son épisode sur plusieurs lignes, sans voisinage',async()=>{
+ const seen=[];const resolve=async c=>{seen.push(c);return {title:{kind:'serie',id:46952,year:2013,expectedTitle:c.query,...(c.season!==undefined?{season:c.season}:{}),...(c.episode!==undefined?{episode:c.episode}:{})}};};
+ const text='📺 SÉRIE : THE BLACKLIST\n📂 - SAISON 3 -\n\n📼 S03 E07';
+ const r=await resolvePublication({text,fileName:'v.mp4'},resolve);assert.ok(r.titles.some(t=>t.season===3&&t.episode===7));assert.ok(seen.some(c=>c.query==='Blacklist'&&c.episode===7));
+ const other=[];await resolvePublication({text:text+'\n📼 S03 E08'},async c=>{other.push(c);return {reason:'ambigu'};});assert.ok(!other.some(c=>c.episode!==undefined));
 });
 
 test('le titre, le type et l’année protègent des remakes et faux IDs', () => {

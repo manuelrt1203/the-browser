@@ -22,6 +22,7 @@ export const requestedTitles: RequestedTitle[] = [
   { kind: "serie", title: "Avatar : Le Dernier Maître de l’air (2024)", id: 82452, year: 2024, aliases: ["Avatar : Le dernier maître de l'air"] },
   { kind: "serie", title: "Beauty in Black" },
   { kind: "serie", title: "Black Clover", id: 73223, year: 2017, aliases: ["Black Clover"] },
+  { kind: "serie", title: "Blacklist", id: 46952, year: 2013, aliases: ["The Blacklist"] },
   { kind: "film", title: "Brothers", year: 2009, id: 7445, cast: ["Tobey Maguire"] },
   { kind: "serie", title: "Carrie" },
   { kind: "serie", title: "Dragon Ball Super", year: 2015 },

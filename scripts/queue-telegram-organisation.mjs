@@ -21,7 +21,8 @@ for(const c of [...plan.channels].reverse()){
   for(const season of seasons){const rows=links.filter(e=>e.season===season);for(const [page,entries] of chunks(rows).entries()){
    const slot=`serie-${g.id}-s${season}-p${page}`;add({id:slot,slot,type:'index',heading:`${titleLabel(g)} · Saison ${String(season).padStart(2,'0')}`,links:entries.map(e=>({label:e.label,url:e.url}))});buttons.push({label:`Saison ${season}${page?' · suite':''}`,slot});
   }}
-  const other=[...new Set(g.entries.filter(e=>!episodeNumberSafe(e.ref)&&!unavailable.has(`${kind}:${e.messageId}`)).map(e=>e.messageId))];
+  const numberedIds=new Set(links.map(e=>e.messageId));
+  const other=[...new Set(g.entries.filter(e=>!numberedIds.has(e.messageId)&&!episodeNumberSafe(e.ref)&&!unavailable.has(`${kind}:${e.messageId}`)).map(e=>e.messageId))];
   for(const [page,entries] of chunks(other.map(id=>({label:`Publication ${id}`,url:telegramMessageUrl(channel,id)}))).entries()){
    const slot=`serie-${g.id}-other-${page}`;add({id:slot,slot,type:'index',heading:`${titleLabel(g)} · Autres publications`,links:entries});buttons.push({label:`Autres publications${page?' · suite':''}`,slot});
   }
@@ -43,7 +44,7 @@ function episodeNumberSafe(ref){const n=ref.sourceEpisode??ref;return Number.isI
 tasks.push(...captions);
 await writeFile(file+'.queue.json',JSON.stringify({tasks,blocked:plan.channels.map(c=>({kind:c.kind,entries:c.blocked})),captionsAlreadyDone:local.captions.length}),{mode:0o600});
 if(args.includes('--apply')){
- for(const t of tasks){await redis(['EVAL',"if redis.call('SADD',KEYS[1],ARGV[1])==1 then redis.call('RPUSH',KEYS[2],ARGV[2]); return 1 end return 0",2,prefix+':queued',prefix+':queue',t.id,JSON.stringify(t)]);}
+ for(let start=0;start<tasks.length;start+=20){const chunk=tasks.slice(start,start+20);await redis(['EVAL',"local n=0; for i=1,#ARGV,2 do if redis.call('SADD',KEYS[1],ARGV[i])==1 then redis.call('RPUSH',KEYS[2],ARGV[i+1]); n=n+1 end end; return n",2,prefix+':queued',prefix+':queue',...chunk.flatMap(t=>[t.id,JSON.stringify(t)])]);}
  for(const r of local.captions.filter(r=>r.mediaKind==='photo')){const channel=plan.channels.find(c=>c.kind===r.kind).channel;await redis(['SET',`${prefix}:poster-candidate:${channel}:${r.titleKind}-${r.titleId}`,String(r.messageId),'NX']);}
  await redis(['HSET',prefix+':stats','captionsBeforeQueue',local.captions.length,'unavailableBeforeQueue',local.skipped.length,'plannedTasks',tasks.length,'lastState','queued']);
 }
