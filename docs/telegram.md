@@ -291,3 +291,7 @@ Nouvelle instruction explicite du propriétaire après l’annulation : reprendr
 ### Reprise après pause — 9 décembre 2026
 
 Sur nouvelle demande explicite « on reprend »,457tâches de légendes contrôlées et restaurées atomiquement depuis paused-by-owner-2026-12-09 ; barrière retirée, maintenance réveillée. Les tâches de navigation restent interdites, et aucune autre archive ne doit être restaurée.
+
+### Fin du lot de légendes — 9 décembre 2026
+
+File vide et étatcomplete vérifiés à18:33UTC ; dernière action18:17:27UTC.1192légendes traitées ;528publications écartées (indisponibles/non modifiables ou modifiées depuis préparation). Ne pas confondre fin de file et réussite sur toutes les publications, ni restaurer une ancienne file. Les41publications Premium sans métadonnées suffisantes restent hors lot. Aucun nouvel ajout de navigation.

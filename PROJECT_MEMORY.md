@@ -10,6 +10,12 @@ Mise à jour : 9 décembre 2026. Ce document décrit les décisions du propriét
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :224tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version10 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
 
+## Lot de légendes terminé — 9 décembre 2026
+
+Contrôle réel à18:33UTC : file active vide, aucun verrou/worker actif, étatcomplete, dernière opération à18:17:27UTC (19:17àCopenhague).1192publications traitées pour leurs légendes :183au passage initial +896publiques par le worker +113Premium.528publications écartées :103refus du passage initial et425par le worker (424messages enregistrés indisponibles/non modifiables et1changé depuis la préparation). Ne pas annoncer toutes les publications renommées ni relancer ces refus automatiquement.
+
+Le lot lancé est terminé ; les41anciennes publications Premium sans métadonnées suffisantes n’étaient pas dans ce lot et restent intactes. Les épisodes et leur ordre sont conservés. Les ajouts de navigation supprimés ne sont pas revenus (compteurinchangé168, actions de navigation désactivées). Ne pas restaurer l’archive cancelled-layout ou une ancienne file de pause pour ce lot fini. L’ordonnanceur de copie reste indépendant et normal.
+
 ## Reprise après pause — 9 décembre 2026
 
 Le responsable demande « on reprend ». Reprise autorisée uniquement pour les légendes. Les457tâches de paused-by-owner-2026-12-09 ont été contrôlées : toutes de typecaption et acceptées par le validateur strict ; file active vide et aucun worker actif avant transfert. File restaurée atomiquement, barrière not-before retirée, étatcaptions-only-resumed enregistré et maintenance réveillée. Sauvegarde privée /tmp/caption-resume-after-pause-dec9.json. Aucun sommaire, affiche ajoutée, bouton, épinglage, déplacement ou nouvel envoi réactivé. L’ordonnanceur existant assure la suite et les pauses429. Ne pas annoncer toutes les légendes terminées avant la fin de la file.
