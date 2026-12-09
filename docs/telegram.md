@@ -283,3 +283,7 @@ Légendes uniquement ; laisser les épisodes et leur ordre tels quels. Tous les 
 ## Reprise légendes uniquement — 9 décembre 2026
 
 Nouvelle instruction explicite du propriétaire après l’annulation : reprendre seulement les légendes. Les1303tâches archivées retenues sont toutes de typecaption et visent des messages d’origine du canal public ; aucune tâche d’index, poster ou pin n’est réactivée. Le code9a754d7 déployé interdit ces tâches ainsi que les méthodes d’envoi, copie, suppression et épinglage dans ce worker.113publications Premium documentées sont déjà traitées ; les41sans métadonnées suffisantes restent intactes. La file reprend par l’ordonnanceur de maintenance existant, avec éditions idempotentes, pauses429 et priorité aux modifications humaines récentes. Aucun déplacement ni republication de fichier.
+
+### Pause explicite des légendes — 9 décembre 2026
+
+457tâches préservées dans la clé paused-by-owner-2026-12-09 du préfixe d’organisation ; file active vide et aucun traitement en cours. Attendre une nouvelle demande explicite avant restauration de ces seules légendes et retrait de not-before. Ne pas restaurer cancelled-layout ni les sommaires. Les autres services du bot restent indépendants.

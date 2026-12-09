@@ -10,6 +10,10 @@ Mise à jour : 9 décembre 2026. Ce document décrit les décisions du propriét
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :224tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version10 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
 
+## Pause demandée par le responsable — 9 décembre 2026
+
+Le responsable demande de mettre le traitement des légendes en pause avant de se déconnecter. Pause réellement appliquée :457tâches restantes conservées dans the-browser:{telegram-organisation}:organisation-2026-12-09:paused-by-owner-2026-12-09, file active vide et aucun worker en cours au contrôle final. Étatpaused-by-owner enregistré et barrière not-before maintenue. Aucune reprise automatique : attendre une demande explicite. Pour reprendre, restaurer uniquement cette file de légendes après validation et retirer la barrière ; ne jamais restaurer les anciens sommaires annulés ou la file cancelled-layout. Les légendes déjà corrigées sont conservées, les épisodes et leur ordre aussi. Cette pause concerne seulement les légendes, pas les autres services du bot ou les paiements.
+
 ## Reprise explicitement autorisée : légendes uniquement — 9 décembre 2026
 
 Après l’arrêt et la suppression de tous les ajouts de navigation, le responsable demande « appliquons juste ce qui concerne les légendes ». Cette nouvelle instruction autorise la reprise des seules éditions de légendes, pas la réactivation des sommaires. Aucun message, affiche supplémentaire, bouton ou épinglage ne doit être créé ; les épisodes/fichiers et leur ordre sont conservés.
