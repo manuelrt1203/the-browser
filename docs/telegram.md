@@ -299,3 +299,5 @@ File vide et étatcomplete vérifiés à18:33UTC ; dernière action18:17:27UTC.1
 ## Nouveautés publiques et noms promotionnels — 9 décembre 2026, soirée
 
 Version12 : ordinales espacées/underscores, variantes Extraction01/02, noms promotionnels ciblés NinjaCondor/The7Grandmasters et préfixe Cinema Time. Beast2022 avec Idris Elba confirmé par le responsable, règle bornée aux deux sources2141/2142 ; aucun choix arbitraire pour les autres homonymes. Une année explicite différente garde sa requête d’origine.11associations publiques corrigées, dont le conflit2208 S05E01/S04E01 signalé sans numéro certifié. Aucun message Telegram modifié/envoyé et aucune reprise de la file de légendes.237tests unitaires, HTTP isolé, lint et build validés.
+
+Livraison du correctif soirée : main040c239, dpl_Ecog1uNsPE55NbF6vPMnskxwD9RX Ready.139titres/cartes,139liens principaux et1742liens de publications conformes ; Chromium10fiches/affiches/liens, Mes premières fois40épisodes sur4saisons. File de légendes vide, aucun message Telegram modifié.
