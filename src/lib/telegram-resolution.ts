@@ -2,14 +2,14 @@ import { requestedTitles } from "../data/selection.ts";
 import { verifiedEpisodeSources, ownerVerifiedEpisodes, verifiedTitleSources } from "../data/telegram-corrections.ts";
 import type { Kind } from "../data/catalogue.ts";
 
-export const RESOLUTION_VERSION = 11;
+export const RESOLUTION_VERSION = 12;
 export type Reference = { kind: Kind; id: number; expectedTitle?: string; verifiedNames?: string[]; year?: number; season?: number; episode?: number; sourceEpisode?: { season: number; episode: number; verifiedBy: "owner" } };
 export type Candidate = { query: string; kind?: Kind; year?: number; season?: number; episode?: number };
 export type Pending = { input: string; reason: string; candidates?: { kind: Kind; id: number; title: string; year?: number }[] };
 export type Resolution = { titles: Reference[]; pending: string[]; review: Pending[]; ignored: string[] };
 
 type Item = { id: number; media_type?: string; title?: string; name?: string; original_title?: string; original_name?: string; release_date?: string; first_air_date?: string };
-export const normalizeTitle = (s: string) => s.replace(/(\d+)(?:ème|eme|ère|ere)/gi, "$1e").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+export const normalizeTitle = (s: string) => s.replace(/(\d+)\s*(?:ème|eme|ère|ere)/gi, "$1e").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
 // Ces alias corrigent des graphies du corpus ; ils désignent un titre, jamais un ID supposé.
 const aliases: Record<string, string> = {
@@ -27,6 +27,9 @@ const aliases: Record<string, string> = {
   avatarthelastairbender: "Avatar : Le Dernier Maître de l’air",
   thefaultinourstars: "Nos étoiles contraires", theflash: "Flash", thenun: "La Nonne",
   waitingtoexhale1: "Waiting to Exhale", waitingtoexhalepart1: "Waiting to Exhale", waitingtoexhalepart2: "Waiting to Exhale",
+  ninjacondor13action: "Ninja Condor 13",
+  the7grandmasterssevenchallengesonefinalfightthepath: "The 7 Grandmasters",
+  extraction01: "Extraction", extraction1: "Extraction", extraction02: "Extraction 2", tylerrakeextraction: "Tyler Rake",
   shreek1: "Shrek", shreek2: "Shrek 2", shreeek3: "Shrek le troisième", shreeek4: "Shrek 4 : Il était une fin",
   ipman1: "Ip Man", johnwick3: "John Wick : Parabellum", johnwickchapter2: "John Wick 2", johnwickchapter4: "John Wick : Chapitre 4",
   sonicthehedgehog3: "Sonic 3, le film", sonic3: "Sonic 3, le film",
@@ -42,6 +45,7 @@ const aliases: Record<string, string> = {
 
 export function parseCandidate(input: string): Candidate | null {
   let text = input.normalize("NFKC").replace(/\bS[Oo](?=\d)/g, "S0").trim();
+  text = text.replace(/^\s*Cinema\s+Time\s*(?:🍿|🎬)+\s*/iu, "");
   text = text.replace(/^[^\p{L}\p{N}@#]+(?=(?:s[ée]rie|film)\s*:)/iu, "");
   // Release-group files can use a bare episode before the resolution. This
   // identifies an episode without inventing a season absent from the source.
@@ -71,7 +75,7 @@ export function parseCandidate(input: string): Candidate | null {
     .replace(/^\s*s[ée]rie\s+/i, "")
     .replace(/^\s*Wiflix\s*[- ]+\s*/i, "")
     .replace(/\([^)]*\)/g, " ")
-    .replace(/(\d+)(?:ème|eme)/gi, "$1e")
+    .replace(/(\d+)\s*(?:ème|eme|ère|ere)/gi, "$1e")
     .replace(/^\s*F\s+(?=John Wick)/i, "")
     .replace(/^\s*film\s*\d+\s*:\s*/i, "")
     .replace(/^[^\p{L}\p{N}]*ACTION[ -]+ZONE[^\p{L}\p{N}]*/iu, "")
@@ -93,7 +97,7 @@ export function parseCandidate(input: string): Candidate | null {
   let kind: Kind | undefined = season || episode || isSeries ? "serie" : isFilm ? "film" : undefined;
   let inferredYear = year ? Number(year) : undefined;
   if (known.length === 1 && (!kind || known[0].kind === kind)) {
-    text = known[0].title.replace(/\s*\(\d{4}\)$/, "");
+    if(inferredYear===undefined||known[0].year===undefined||inferredYear===known[0].year)text = known[0].title.replace(/\s*\(\d{4}\)$/, "");
     kind ??= known[0].kind;
     inferredYear ??= known[0].year ?? (Number(known[0].title.match(/\((\d{4})\)$/)?.[1]) || undefined);
   }
@@ -240,6 +244,7 @@ export async function resolvePublication(
   const metadataYears = [...new Set(captionLines.flatMap((line) => { const match = line.trim().match(/^((?:19|20)\d{2})\s*[‧·]/); return match ? [Number(match[1])] : []; }))];
   const texts = [...new Set([input.fileName ?? "", ...captionLines, ...derived, ...(input.links ?? [])].map((s) => s.trim()).filter(Boolean))];
   const explicit = texts.flatMap((line) => [...line.matchAll(/https:\/\/(?:www\.)?themoviedb\.org\/(movie|tv)\/(\d+)(?=$|[\s/?#-])/g)]);
+  const titleHint = verifiedTitleSources.find((source) => source.channelId === input.channelId && source.messageId === input.messageId && source.text === input.text && source.fileName === (input.fileName ?? null));
   if (explicit.length) {
     const seen = new Set<string>();
     for (const match of explicit) {
@@ -252,8 +257,11 @@ export async function resolvePublication(
       if (item && item.id === id && (item.title || item.name)) result.titles.push(reference(item, kind));
       else result.review.push({ input: match[0], reason: "lien-tmdb-invalide" });
     }
+  } else if(titleHint && "tmdbId" in titleHint) {
+    const item=await tmdbRequest<Item>(`/${titleHint.kind==="film"?"movie":"tv"}/${titleHint.tmdbId}`);
+    if(item&&item.id===titleHint.tmdbId&&matchesCandidate(item,titleHint.kind,{query:titleHint.query,kind:titleHint.kind,year:titleHint.year}))result.titles.push(reference(item,titleHint.kind));
+    else result.review.push({input:input.text??input.fileName??"",reason:"fiche-incoherente"});
   } else {
-    const titleHint = verifiedTitleSources.find((source) => source.channelId === input.channelId && source.messageId === input.messageId && source.text === input.text && source.fileName === (input.fileName ?? null));
     const allLines = texts.map((line) => ({ line, candidate: parseCandidate(line) }));
     result.ignored.push(...allLines.filter((item) => !item.candidate).map((item) => item.line));
     const usefulLines = allLines.filter((item) => item.candidate);
@@ -285,6 +293,10 @@ export async function resolvePublication(
     const unique = new Set(result.titles.map((t) => `${t.kind}:${t.id}`));
     const seasons = new Set(result.titles.flatMap((t) => t.season === undefined ? [] : [t.season]));
     const episodes = new Set(result.titles.flatMap((t) => t.episode === undefined ? [] : [t.episode]));
+    // Number-only captions are explicit sources too, even without a title.
+    if(input.fileName&&captionLines.length===1&&numbers.length===1&&!parseCandidate(captionLines[0])){
+      const [season,episode]=numbers[0].split(":").map(Number);seasons.add(season);episodes.add(episode);
+    }
     if (input.fileName && unique.size > 1) {
       result.review.push({ input: input.fileName, reason: "sources-contradictoires" });
       result.titles = [];

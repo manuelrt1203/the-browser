@@ -48,6 +48,15 @@ const fixtures = [
   ['L-Homme-a-la-Hotte-HD-2026.mp4','L-Homme-a-la-Hotte',undefined,2026],
   ['Serie_Blacklist_saison_2_épisode_3_Streaming_en_VF_et_VOSTFR.mp4','Blacklist','serie',2013,2,3],
   ['📺 SÉRIE : THE BLACKLIST','Blacklist','serie',2013],
+  ['Ninja_Condor_13_Action_Film_complet_en_français_Fighting_Spirit.mp4','Ninja Condor 13',undefined],
+  ['Les sept grand maître de Shaolin','Les Sept grands maîtres de Shaolin','film',1977],
+  ['The_7_Grandmasters_1977_Seven_challenges_One_final_fight_The_path.mp4','Les Sept grands maîtres de Shaolin','film',1977],
+  ['La 36 ème Chambre de Shaolin','La 36ème Chambre de Shaolin','film',1978],
+  ['36_eme_chambre_de_shaolin_film_complet_en_français_action_movie.mp4','La 36ème Chambre de Shaolin','film',1978],
+  ['Cinema Time 🍿🎬 Beast (2022).mkv','Beast',undefined,2022],
+  ['Tyler Rake : Extraction','Tyler Rake','film',2020],
+  ['[ @FILMS_SERI01 ] EXTRACTION 01 2020 VF.mkv','Tyler Rake','film',2020],
+  ['[ @FILMS_SERI01 ] EXTRACTION 02 VF 2023.mkv','Tyler Rake 2','film',2023],
 ];
 for (const [input,query,kind,year,season,episode] of fixtures) test(`corpus : ${input}`, () => {
   const actual=parseCandidate(input);
@@ -68,6 +77,24 @@ test('une légende explicite fournit le titre et son épisode sur plusieurs lign
  const r=await resolvePublication({text,fileName:'v.mp4'},resolve);assert.ok(r.titles.some(t=>t.season===3&&t.episode===7));assert.ok(seen.some(c=>c.query==='Blacklist'&&c.episode===7));
  const other=[];await resolvePublication({text:text+'\n📼 S03 E08'},async c=>{other.push(c);return {reason:'ambigu'};});assert.ok(!other.some(c=>c.episode!==undefined));
 });
+test('une année explicite différente ne transforme pas Extraction en Tyler Rake',()=>{
+ assert.deepEqual(parseCandidate('Extraction.2015.FRENCH.mkv'),{query:'Extraction',kind:'film',year:2015});
+ assert.deepEqual(parseCandidate('Extraction.2020.FRENCH.mkv'),{query:'Tyler Rake',kind:'film',year:2020});
+});
+test('une légende S05E01 seule contredit aussi un fichier S04E01, sans saison inventée',async()=>{
+ const r=await resolvePublication({text:'S05 E01',fileName:'MES PREMIÈRES FOIS S04 E01.mp4'},async c=>({title:{kind:'serie',id:100883,expectedTitle:c.query,year:2020,season:c.season,episode:c.episode}}));
+ assert.equal(r.titles[0].id,100883);assert.equal(r.titles[0].season,undefined);assert.equal(r.titles[0].episode,undefined);assert.ok(r.review.some(e=>e.reason==='episodes-contradictoires'));
+});
+test('Beast confirmé : choix borné aux sources exactes, sans préférence pour les autres publications',()=>mockTmdb(async()=>{
+ const {verifiedTitleSources}=await import('../src/data/telegram-corrections.ts');const source=verifiedTitleSources.find(s=>s.messageId===2142);
+ const r=await resolvePublication(source);assert.equal(r.titles[0].id,760741);assert.deepEqual(r.review,[]);
+ for(const change of [{messageId:99999},{channelId:'-100999'},{fileName:'Beast.2022.mkv'},{text:'Beast autre copie'}]){
+  const other=await resolvePublication({...source,...change},async()=>({reason:'ambigu'}));assert.equal(other.titles.length,0);
+ }
+},url=>{assert.equal(url.pathname,'/3/movie/760741');return Response.json({id:760741,title:'Beast',original_title:'Beast',release_date:'2022-08-11'});}));
+test('une fiche incohérente ne peut pas profiter de la confirmation Beast',()=>mockTmdb(async()=>{
+ const r=await resolvePublication({channelId:'-1004339801492',messageId:2141,text:'Beast'});assert.equal(r.titles.length,0);assert.equal(r.review[0].reason,'fiche-incoherente');
+},()=>Response.json({id:760741,title:'Beast',release_date:'2024-01-01'})));
 
 test('le titre, le type et l’année protègent des remakes et faux IDs', () => {
   assert.equal(matchesCandidate({id:651,name:'60 Minutes',first_air_date:'1968-01-01'},'serie',{query:'A Different World',kind:'serie'}),false);

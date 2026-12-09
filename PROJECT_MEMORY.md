@@ -10,6 +10,18 @@ Mise à jour : 9 décembre 2026. Ce document décrit les décisions du propriét
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :224tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version10 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
 
+## Derniers ajouts publics corrigés — 9 décembre 2026, soirée
+
+Le responsable signale des nouveautés absentes du site. Audit initial :1870publications publiques reçues,134titres reconnus (92films/42séries),134cartes et1731liens de publications conformes. Six fichiers vidéo récents ne sont pas associés : Ninja Condor13 (2134), Les Sept grands maîtres de Shaolin (2136), La36ème Chambre de Shaolin (2138), Beast2022 (2142), Extraction01/2020 (2144), Extraction02/2023 (2145). Le clipAMV1195 reste hors catalogue cinéma/séries.
+
+Références/détails/années/noms/cast contrôlés auprès de TMDB : Ninja165201/1988, Septgrandsmaîtres26569/1977,36èmeChambre11841/1978, TylerRake545609/2020, TylerRake2/697843/2023. Le responsable confirme Beast avec Idris Elba et le lion :760741/2022, distinct du film indien800383/2022. Cette confirmation est bornée aux deux publications2141/2142 et à leurs textes/fichiers exacts, pas une préférence globale pour ce titre homonyme.
+
+Moteur version12 : variantes ordinales «36 ème»/«36_eme», alias Extraction01/02 et Tyler Rake : Extraction, alias ciblés pour les noms promotionnels NinjaCondor et The7Grandmasters, retrait de la marque Cinema Time avec ses emojis. Une année explicite différente conserve la requête de l’homonyme au lieu de prendre le titre français du film attendu par défaut. Les faux homonymes restent refusés. Une légende ne contenant queSxxExx est désormais prise en compte si elle contredit le fichier : publication2208, S05E01 contreS04E01, titre Mes premières fois100883/2020 conservé sans numéro certifié, revueepisodes-contradictoires. Les40épisodes des4saisons restent identifiés par les autres copies ; aucune saison5 inventée.
+
+Simulation complète puis11réanalyses ciblées dans le seul index public ; source/date/update_id conservés, sauvegarde /tmp/public-dec9-evening-fix-plan.json et cache invalidé200. Aucun appel de modification/envoi Telegram ni reprise de la file des légendes. Les annonces promotionnelles de canaux externes, dont la liste médicale2218 sans fichiers dans ce canal, ne deviennent pas des œuvres annoncées disponibles.
+
+237tests unitaires, parcours HTTP webhook/paiements isolé, lint0erreur (17avertissements d’outillage local) et build réussis. Vérification finale du rendu/affiches/liens et livraison à consigner après contrôle.
+
 ## Lot de légendes terminé — 9 décembre 2026
 
 Contrôle réel à18:33UTC : file active vide, aucun verrou/worker actif, étatcomplete, dernière opération à18:17:27UTC (19:17àCopenhague).1192publications traitées pour leurs légendes :183au passage initial +896publiques par le worker +113Premium.528publications écartées :103refus du passage initial et425par le worker (424messages enregistrés indisponibles/non modifiables et1changé depuis la préparation). Ne pas annoncer toutes les publications renommées ni relancer ces refus automatiquement.

@@ -295,3 +295,7 @@ Sur nouvelle demande explicite « on reprend »,457tâches de légendes contrôl
 ### Fin du lot de légendes — 9 décembre 2026
 
 File vide et étatcomplete vérifiés à18:33UTC ; dernière action18:17:27UTC.1192légendes traitées ;528publications écartées (indisponibles/non modifiables ou modifiées depuis préparation). Ne pas confondre fin de file et réussite sur toutes les publications, ni restaurer une ancienne file. Les41publications Premium sans métadonnées suffisantes restent hors lot. Aucun nouvel ajout de navigation.
+
+## Nouveautés publiques et noms promotionnels — 9 décembre 2026, soirée
+
+Version12 : ordinales espacées/underscores, variantes Extraction01/02, noms promotionnels ciblés NinjaCondor/The7Grandmasters et préfixe Cinema Time. Beast2022 avec Idris Elba confirmé par le responsable, règle bornée aux deux sources2141/2142 ; aucun choix arbitraire pour les autres homonymes. Une année explicite différente garde sa requête d’origine.11associations publiques corrigées, dont le conflit2208 S05E01/S04E01 signalé sans numéro certifié. Aucun message Telegram modifié/envoyé et aucune reprise de la file de légendes.237tests unitaires, HTTP isolé, lint et build validés.

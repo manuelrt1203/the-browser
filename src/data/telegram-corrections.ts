@@ -267,7 +267,7 @@ export const ownerVerifiedEpisodes = [
   }
 ];
 
-/** Version de l’annonce Avatar confirmée explicitement par le propriétaire. */
+/** Versions confirmées, limitées au canal, au message et aux sources exactes. */
 export const verifiedTitleSources = [
   {
     "channelId": "-1004339801492",
@@ -276,5 +276,25 @@ export const verifiedTitleSources = [
     "fileName": null,
     "kind": "serie",
     "year": 2005
+  },
+  {
+    "channelId": "-1004339801492",
+    "messageId": 2141,
+    "text": "Beast",
+    "fileName": null,
+    "kind": "film",
+    "year": 2022,
+    "query": "Beast",
+    "tmdbId": 760741
+  },
+  {
+    "channelId": "-1004339801492",
+    "messageId": 2142,
+    "text": "Cinema Time 🍿🎬 Beast (2022).mkv",
+    "fileName": "Cinema Time 🍿🎬 Beast (2022).mkv",
+    "kind": "film",
+    "year": 2022,
+    "query": "Beast",
+    "tmdbId": 760741
   }
 ] as const;
