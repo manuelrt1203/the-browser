@@ -10,6 +10,14 @@ Mise à jour : 9 décembre 2026. Ce document décrit les décisions du propriét
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :224tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version10 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
 
+## Reprise explicitement autorisée : légendes uniquement — 9 décembre 2026
+
+Après l’arrêt et la suppression de tous les ajouts de navigation, le responsable demande « appliquons juste ce qui concerne les légendes ». Cette nouvelle instruction autorise la reprise des seules éditions de légendes, pas la réactivation des sommaires. Aucun message, affiche supplémentaire, bouton ou épinglage ne doit être créé ; les épisodes/fichiers et leur ordre sont conservés.
+
+Contrôle avant reprise : code déployé9a754d7, dpl_DcyWm4UjAo1JNTpmC1DFWBXYTtVw Ready, worker limité à editMessageCaption/editMessageText et rejetant index/poster/pin. File arrêtée vide et1303tâches archivées examinées :1303de typecaption,0autre type, toutes liées à des publications d’origine du public (IDs<=1979), avec titre/année/numéro déjà vérifiés. Aucune tâche de navigation réintroduite. Reprise idempotente via un ensemble Redis dédié, temporisation d’arrêt retirée après insertion complète. Plan contrôlé privé : /tmp/telegram-caption-only-resume-dec9.json.
+
+Les113publications Premium dont les métadonnées sont connues ont déjà été traitées ; les41autres publications Premium insuffisamment documentées restent intactes. Les légendes publiques restantes se traitent automatiquement via l’ordonnanceur existant, avec respect des429 et préservation des éditions humaines récentes. Ne pas annoncer toutes les légendes terminées tant que la file n’est pas vide. Les168messages de navigation supprimés ne doivent pas revenir ; les deux affiches originales nettoyées et les anciennes épingles sont conservées.
+
 ## Rectification prioritaire : légendes uniquement — 9 décembre 2026
 
 Le responsable annule explicitement les sommaires, rubriques « Autres publications », affiches de navigation et listes d’épisodes ajoutées. Il précise vouloir seulement des légendes propres, en laissant les épisodes et leur ordre tels quels. Cette instruction remplace le choix de méthode précédent et toutes les propositions de sommaires ci-dessous, qui sont historiques. Ne jamais recréer ces ajouts ni reprendre l’ancienne file sans nouvelle instruction.

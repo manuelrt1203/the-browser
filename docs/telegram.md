@@ -279,3 +279,7 @@ Version11 : préfixes Série/Wiflix, label explicite de série et numéro SxxExx
 ## Annulation des sommaires — instruction du propriétaire, 9 décembre 2026
 
 Légendes uniquement ; laisser les épisodes et leur ordre tels quels. Tous les ajouts de navigation ont été retirés :168nouveaux messages (150public/18Premium), zéro original supprimé, deux affiches originales conservées et boutons retirés. Traitement arrêté et file active vide ; ancien travail archivé, ne pas le reprendre automatiquement. Les paragraphes sur la création de sommaires sont historiques et annulés. Le worker et les outils sont limités aux légendes ; aucune tâche d’index, affiche de navigation ou épinglage n’est autorisée. Les légendes déjà corrigées et les corrections d’identification restent en place.
+
+## Reprise légendes uniquement — 9 décembre 2026
+
+Nouvelle instruction explicite du propriétaire après l’annulation : reprendre seulement les légendes. Les1303tâches archivées retenues sont toutes de typecaption et visent des messages d’origine du canal public ; aucune tâche d’index, poster ou pin n’est réactivée. Le code9a754d7 déployé interdit ces tâches ainsi que les méthodes d’envoi, copie, suppression et épinglage dans ce worker.113publications Premium documentées sont déjà traitées ; les41sans métadonnées suffisantes restent intactes. La file reprend par l’ordonnanceur de maintenance existant, avec éditions idempotentes, pauses429 et priorité aux modifications humaines récentes. Aucun déplacement ni republication de fichier.
