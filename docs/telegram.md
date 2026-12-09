@@ -303,3 +303,5 @@ Version12 : ordinales espacées/underscores, variantes Extraction01/02, noms pro
 Livraison du correctif soirée : main040c239, dpl_Ecog1uNsPE55NbF6vPMnskxwD9RX Ready.139titres/cartes,139liens principaux et1742liens de publications conformes ; Chromium10fiches/affiches/liens, Mes premières fois40épisodes sur4saisons. File de légendes vide, aucun message Telegram modifié.
 
 Recherche du site étendue aux noms originaux TMDB et alias publics vérifiés, pour retrouver les œuvres dont le titre affiché est français (Extraction/Tyler Rake, Never Have I Ever/Mes premières fois). Aucun fichier ni titre privé introduit.238tests unitaires, lint et build validés localement.
+
+Extension de recherche livrée : source52421b9, dpl_2mk83k1caj8KB64S5gKbCSU9BwfA Ready. Cinq recherches Chromium réelles validées, audit Production final139titres/cartes et1742liens,0manquant/écart. Aucun appel de modification Telegram.
