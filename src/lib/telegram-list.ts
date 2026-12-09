@@ -6,7 +6,7 @@ import type {Reference} from "./telegram-resolution.ts";
 
 type Redis = typeof premiumRedisCommand;
 type Bot = (method: string, body: Record<string, unknown>) => Promise<Record<string, unknown>>;
-type IndexedPost = {messageId: number; version: number; updateId: number; resolutionVersion: number; titles: Reference[]; pending: number};
+type IndexedPost = {messageId: number; version: number; updateId: number; resolutionVersion: number; titles: Reference[]; pending: number; text?: string; fileName?: string};
 type ListQuery = {channel: "public" | "premium"; kind: "all" | "film" | "serie"; page: number};
 type Actor = {id?: number; is_bot?: boolean};
 type Message = {text?: string; message_id?: number; chat?: {id?: number; type?: string}; from?: Actor};
@@ -32,7 +32,8 @@ function decodePost(raw: unknown): IndexedPost {
   const p: unknown = typeof raw === "string" ? JSON.parse(raw) : raw;
   if (!record(p) || !positive(p.messageId) || !Number.isSafeInteger(p.version) || !Number.isSafeInteger(p.updateId) ||
     !Number.isSafeInteger(p.resolutionVersion) || !Number.isSafeInteger(p.pending) || Number(p.pending) < 0 ||
-    !Array.isArray(p.titles) || !p.titles.every(referenceValid)) throw new Error("PREMIUM_INDEX_INVALID");
+    !Array.isArray(p.titles) || !p.titles.every(referenceValid) ||
+    (p.text !== undefined && typeof p.text !== "string") || (p.fileName !== undefined && typeof p.fileName !== "string")) throw new Error("PREMIUM_INDEX_INVALID");
   return p as IndexedPost;
 }
 export function telegramListEnabled(env = process.env) {
@@ -43,8 +44,11 @@ export function telegramListEnabled(env = process.env) {
 export async function savePremiumListPost(post: ChannelPost, redis: Redis = premiumRedisCommand, env = process.env) {
   if (!telegramListEnabled(env)) return false;
   const value = decodePost({messageId: post.messageId, version: post.version, updateId: post.updateId,
-    resolutionVersion: post.resolutionVersion ?? 0, titles: post.titles.map(t => ({kind: t.kind, id: t.id,
-      ...(t.expectedTitle ? {expectedTitle: t.expectedTitle} : {}), ...(t.verifiedNames ? {verifiedNames: t.verifiedNames} : {}), ...(t.year ? {year: t.year} : {})})), pending: post.pending.length});
+    resolutionVersion: post.resolutionVersion ?? 0, text: post.text, ...(post.fileName ? {fileName: post.fileName} : {}),
+    titles: post.titles.map(t => ({kind: t.kind, id: t.id,
+      ...(t.expectedTitle ? {expectedTitle: t.expectedTitle} : {}), ...(t.verifiedNames ? {verifiedNames: t.verifiedNames} : {}), ...(t.year ? {year: t.year} : {}),
+      ...(t.season !== undefined ? {season: t.season} : {}), ...(t.episode !== undefined ? {episode: t.episode} : {}),
+      ...(t.sourceEpisode ? {sourceEpisode: t.sourceEpisode} : {})})), pending: post.pending.length});
   const result = await redis(["EVAL", `local old=redis.call('HGET',KEYS[1],ARGV[1])
 if old then
  local p=cjson.decode(old); local n=cjson.decode(ARGV[2])

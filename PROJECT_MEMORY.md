@@ -1,6 +1,6 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 8 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 9 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
 ## État actuel — 8 décembre 2026
 
@@ -9,6 +9,18 @@ Mise à jour : 8 décembre 2026. Ce document décrit les décisions du propriét
 - Les essais Sandbox/Stripe test sont distincts et fermés sur le domaine Production. SasPay Sandbox paiement→webhook→commande Redis testé, signature rétablie. Aucun paiement/débit Live de test n’a été déclenché par l’agent ; premier règlement humain et attribution Live complète restent à observer.
 - Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :215tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version10 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
+
+## Organisation des deux canaux — 9 décembre 2026 (en cours)
+
+Le responsable demande des noms uniformes pour affiches/vidéos et un classement par série/saison. Après l’aperçu /workspace/apercu-classement-telegram.md et explication des limites Telegram, il choisit explicitement « Légendes et sommaires » : conserver les publications, leurs positions et leurs liens ; aucune republication des vidéos ni suppression d’originaux. Le vrai nom de fichier téléchargé n’est pas renommable sur place via Bot API et n’est pas annoncé comme modifié.
+
+Lecture réelle : public1781publications,129titres (88films/41séries), Premium154publications connues/9titres (3films/6séries). Les deux canaux ont has_protected_content=true ; bot administrateur avec droits édition/publication/suppression, protection conservée. Le Premium ancien n’a souvent plus texte/fileName/numéros dans l’index ; le format de stockage est corrigé pour les nouveaux événements, sans file_id. Les copies confirmées et l’export déjà fourni reconstituent113publications Premium avec métadonnées ;22identifiées restent sans métadonnées et19sans référence (41à compléter avec un export récent).
+
+Outils scripts/organise-telegram.mjs (simulation par défaut) et scripts/queue-telegram-organisation.mjs : format « Titre (année) — S01E01 », identité TMDB vérifiée, numéros récupérés seulement si sources concordantes et détail épisode existe ; aucune inférence par voisinage. Plan privé /tmp/organisation-dec9-plan.json :1471légendes publiques et113Premium candidates ;310publications publiques écartées dont272non identifiées/commentaires et38sans numéros certifiés. Un premier passage réel confirme183légendes modifiées et103refus d’édition avant relais ; certains anciens messages sont indisponibles/non modifiables, ne pas annoncer tous les messages renommés.
+
+File Redis privée the-browser:{telegram-organisation}:organisation-2026-12-09, droits limités aux deux canaux. Sommaires illustrés par série, liens par saison vers IDs existants, catalogue gratuit/Premium séparés et épinglés sans notification. Affiche déjà reconnue réutilisée quand sa nature photo est confirmée, sinon nouvelle affiche TMDB ; les anciennes affiches ne sont pas supprimées. Les publications sans numéro fiable restent une rubrique séparée. Aucun accès Premium ni paiement modifié. Reprises via l’ordonnanceur de copie existant8900469, actif chaque minute et dernier statut succès au contrôle ; POST /api/telegram/copy/run autorisé uniquement par maintenance, lancement organisation avec after() après réponse pour éviter le timeout de l’ordonnanceur.
+
+Worker : verrou durable, checkpoints, respect429/retry_after et délais persistants, édition idempotente et arrêt avant nouvelle publication si réponse d’envoi incertaine ; pas de retry aveugle, pas de copie/téléchargement/suppression de vidéo. Éditions utilisateur récentes préservées.220tests unitaires,13résultats Redis listes,9résultats Redis organisation, HTTP webhook/paiements, lint0erreur et build réussis. État de livraison/file et liens réels à compléter après déploiement ; ne pas présenter cette section comme la fin de toutes les opérations Telegram.
 
 ## Kraken français confirmé — 8 décembre 2026
 

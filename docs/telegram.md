@@ -263,3 +263,11 @@ Livré : mainf392cf3, dpl_kMd6CQ1PaTk7RrqFrA1ANWVFNiCe Ready. Contrôle réel126
 ## Kraken français confirmé — 8 décembre 2026
 
 Confirmation du responsable : Kraken2026 est le film d’horreur français TMDB1571766, pays/langue/genre/année vérifiés. Associations1206/1207 corrigées dans le seul index public ; pas de préférence globale pour ce titre homonyme. Cache invalidé200 ;127titres,127cartes et1446liens de publications conformes. Chromium : affiche et lien1207, ancien Kraken2025/1258151 distinct et conservé. Aucun code applicatif modifié ni média envoyé/téléchargé. La précédente ambiguïté Kraken2026 est résolue.
+
+## Organisation sur place — 9 décembre 2026
+
+Choix du responsable : légendes uniformes et sommaires, conservation des messages/liens, pas de republication ni suppression des vidéos. Le vrai nom du fichier attaché ne change pas. scripts/organise-telegram.mjs prépare un plan privé (simulation par défaut) ; scripts/queue-telegram-organisation.mjs PLAN --apply alimente la file durable validée, uniquement pour les deux canaux configurés. Ne pas lancer deux variantes en concurrence : le verrou commun protège le traitement.
+
+Le worker src/lib/telegram-organisation-worker.ts reprend via le cron de copie existant, après réponse HTTP avec after(). Chaque série dispose d’un sommaire illustré et de liens par saison ; les catalogues des deux canaux sont distincts et épinglés sans notification. Les liens dirigent vers les publications existantes. L’index Premium conserve désormais texte/fileName/numéros, jamais file_id. Ses anciens enregistrements incomplets nécessitent un export récent.
+
+Les429 suspendent durablement la tâche ; une réponse incertaine à une nouvelle publication conserve la réservation et bloque l’envoi jusqu’au rapprochement. Les modifications de légendes sont idempotentes, les éditions humaines récentes restent prioritaires. Sommaires/notifications sans copie de vidéo, protection du contenu conservée ; aucune suppression ni modification d’adhésion/paiement. Un refus d’édition est rapporté, pas compté comme réussite.220tests unitaires,22résultats Redis listes/organisation, HTTP webhook/paiements, lint et build validés.
