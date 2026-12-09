@@ -287,3 +287,7 @@ Nouvelle instruction explicite du propriétaire après l’annulation : reprendr
 ### Pause explicite des légendes — 9 décembre 2026
 
 457tâches préservées dans la clé paused-by-owner-2026-12-09 du préfixe d’organisation ; file active vide et aucun traitement en cours. Attendre une nouvelle demande explicite avant restauration de ces seules légendes et retrait de not-before. Ne pas restaurer cancelled-layout ni les sommaires. Les autres services du bot restent indépendants.
+
+### Reprise après pause — 9 décembre 2026
+
+Sur nouvelle demande explicite « on reprend »,457tâches de légendes contrôlées et restaurées atomiquement depuis paused-by-owner-2026-12-09 ; barrière retirée, maintenance réveillée. Les tâches de navigation restent interdites, et aucune autre archive ne doit être restaurée.
