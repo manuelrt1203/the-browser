@@ -5,6 +5,8 @@ export type Kind = "film" | "serie";
 export type Title = {
   id: string;
   title: string;
+  /** Titre original et variantes publiques vérifiées, pour la recherche. */
+  aliases?: string[];
   kind: Kind;
   /** Année de sortie, ou null si inconnue. */
   year: number | null;

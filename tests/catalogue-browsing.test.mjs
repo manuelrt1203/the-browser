@@ -15,6 +15,17 @@ test('Catalogue : les ajouts récents suivent les publications, pas la sortie ci
  assert.deepEqual(browseCatalogue([recent,unknown,old],state('vue=recent'),new Set()).map(x=>x.id),['film-1','film-2']);
  assert.deepEqual(browseCatalogue([recent,old],state('vue=a-voir'),new Set(['film-2'])).map(x=>x.id),['film-2']);
 });
+test('Catalogue : titres français, originaux et variantes retrouvent la même fiche sans contourner les filtres',()=>{
+ const items=[item('film-545609','Tyler Rake',{year:2020,aliases:['Extraction']}),item('film-697843','Tyler Rake 2',{year:2023,aliases:['Extraction 2']}),item('serie-100883','Mes premières fois',{kind:'serie',year:2020,aliases:['Never Have I Ever']}),item('film-1','Autre')];
+ const find=query=>browseCatalogue(items,state(query),new Set()).map(x=>x.id);
+ assert.deepEqual(find('q=EXTRACTION'),['film-545609','film-697843']);
+ assert.deepEqual(find('q=Tyler+Rake'),find('q=extraction'));
+ assert.deepEqual(find('q=extraction&annee=2023'),['film-697843']);
+ assert.deepEqual(find('q=extraction&type=serie'),[]);
+ assert.deepEqual(find('q=never+have+i+ever'),['serie-100883']);
+ assert.deepEqual(find('q=MES+PREMIERES+FOIS'),['serie-100883']);
+ assert.deepEqual(find('q=Autre'),['film-1']);
+});
 test('Catalogue : URL partageable locale, filtres conservés, retrait d’un paramètre',()=>{
  const url=catalogueHref(new URLSearchParams('q=été&type=film&utm_source=canal'),{fiche:'film-1',annee:'2026',type:null});
  const parsed=new URL(url,'https://example.com');assert.equal(parsed.pathname,'/');assert.equal(parsed.searchParams.get('q'),'été');assert.equal(parsed.searchParams.get('utm_source'),'canal');assert.equal(parsed.searchParams.get('fiche'),'film-1');assert.equal(parsed.searchParams.has('type'),false);assert.equal(parsed.hash,'#catalogue');

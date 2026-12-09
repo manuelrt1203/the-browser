@@ -24,7 +24,7 @@ export function browseCatalogue(items: Title[], state: ReturnType<typeof catalog
   const q = normalize(state.q.trim());
   const matches = items.filter(item => (state.kind === "tous" || item.kind === state.kind) &&
     (!state.genre || item.genres.includes(state.genre)) && (!state.year || item.year === Number(state.year)) &&
-    (!q || normalize(`${item.title} ${item.genres.join(" ")} ${item.year ?? ""}`).includes(q)) &&
+    (!q || normalize(`${item.title} ${(item.aliases ?? []).join(" ")} ${item.genres.join(" ")} ${item.year ?? ""}`).includes(q)) &&
     (state.view !== "a-voir" || saved.has(item.id)) && (state.view !== "recent" || latestPublication(item) > 0));
   const alphabetical = sortCatalogue(matches);
   return state.view === "recent" ? alphabetical.sort((a,b) => latestPublication(b) - latestPublication(a)) : alphabetical;

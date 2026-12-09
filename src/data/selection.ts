@@ -51,7 +51,7 @@ export const requestedTitles: RequestedTitle[] = [
   { kind: "film", title: "John Wick : Chapitre 4", id: 603692, year: 2023, aliases: ["John Wick : Chapitre 4"] },
   { kind: "serie", title: "Jujutsu Kaisen", id: 95479, year: 2020, aliases: ["Jujutsu Kaisen"] },
   { kind: "film", title: "Kung Fu Jungle", id: 290864, year: 2014, aliases: ["Kung Fu Jungle"] },
-  { kind: "film", title: "La 36ème Chambre de Shaolin", id: 11841, year: 1978, aliases: ["36e Chambre de Shaolin"] },
+  { kind: "film", title: "La 36ème Chambre de Shaolin", id: 11841, year: 1978, aliases: ["36e Chambre de Shaolin", "La 36e Chambre de Shaolin"] },
   { kind: "film", title: "Les Sept grands maîtres de Shaolin", id: 26569, year: 1977, aliases: ["The 7 Grandmasters", "Les sept grand maître de Shaolin"] },
   { kind: "film", title: "Tyler Rake", id: 545609, year: 2020, aliases: ["Extraction"] },
   { kind: "film", title: "Tyler Rake 2", id: 697843, year: 2023, aliases: ["Extraction 2"] },

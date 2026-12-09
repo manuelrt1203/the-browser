@@ -58,10 +58,15 @@ function toTitle(item: TmdbItem, kind: Kind): Title | null {
   const date = kind === "film" ? item.release_date : item.first_air_date;
   const year = date && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : null;
   const path = kind === "film" ? "movie" : "tv";
+  const expected = requestedTitles.find((entry) => entry.kind === kind && entry.id === item.id);
+  const aliases = [...new Set([item.original_title, item.original_name, expected?.title, ...(expected?.aliases ?? [])]
+    .filter((value): value is string => Boolean(value?.trim()))
+    .map((value) => value.trim()))].filter((value) => value !== name);
 
   return {
     id: `${kind}-${item.id}`,
     title: name,
+    ...(aliases.length ? { aliases } : {}),
     kind,
     year,
     genres: (item.genres ?? []).map((g) => g.name),

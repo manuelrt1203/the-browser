@@ -22,6 +22,8 @@ Simulation complète puis11réanalyses ciblées dans le seul index public ; sour
 
 237tests unitaires, parcours HTTP webhook/paiements isolé, lint0erreur (17avertissements d’outillage local) et build réussis. Livré sur main040c239, Production dpl_Ecog1uNsPE55NbF6vPMnskxwD9RX Ready, SHA Git vérifié. Audit réel139cartes/titres,139liens principaux et1742liens de publications conformes,0titre identifié manquant et0écart. Chromium Production :10fiches récentes, affiches chargées, années et liens des fichiers corrects ; Mes premières fois40épisodes et aucune saison5 certifiée. La file de légendes reste vide/complete. Rapport public actualisé hors Git /workspace/audit-catalogue-public.md/.csv/.json.
 
+La recherche du catalogue inclut désormais les titres originaux TMDB et les variantes publiques vérifiées : Extraction → Tyler Rake, Never Have I Ever → Mes premières fois, The 7 Grandmasters → titre français. Aucun nom de fichier ou inventaire privé ajouté aux données publiques. Les filtres année/type restent appliqués. Validation locale :238tests unitaires, lint0erreur et build réussis ; contrôle Production de cette extension à effectuer après déploiement.
+
 ## Lot de légendes terminé — 9 décembre 2026
 
 Contrôle réel à18:33UTC : file active vide, aucun verrou/worker actif, étatcomplete, dernière opération à18:17:27UTC (19:17àCopenhague).1192publications traitées pour leurs légendes :183au passage initial +896publiques par le worker +113Premium.528publications écartées :103refus du passage initial et425par le worker (424messages enregistrés indisponibles/non modifiables et1changé depuis la préparation). Ne pas annoncer toutes les publications renommées ni relancer ces refus automatiquement.
