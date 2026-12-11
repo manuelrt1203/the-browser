@@ -1,6 +1,6 @@
 # Paiements réels — raccordement et exploitation
 
-Le propriétaire demande explicitement l’ouverture le 19 novembre 2026, malgré l’adresse de domiciliation et l’immatriculation restant à compléter. Nom communiqué : Rodrigue Emmanuel ; statut déclaré : entrepreneur individuel ; pays : France ; support : manuelrt1203@gmail.com. Cela ne constitue pas une vérification administrative ni une validation de conformité. Ne pas inventer d’adresse ou d’immatriculation.
+Le propriétaire demande explicitement l’ouverture le 19 novembre 2026, malgré l’adresse de domiciliation et l’immatriculation restant à compléter. Nom communiqué : [identité personnelle retirée] ; statut déclaré : entrepreneur individuel ; pays : France ; support : [adresse personnelle retirée]. Cela ne constitue pas une vérification administrative ni une validation de conformité. Ne pas inventer d’adresse ou d’immatriculation.
 
 ## Isolation et activation
 
@@ -98,3 +98,7 @@ Les sessions Stripe et SasPay utilisent le montant immuable stocké dans la comm
 Compte et statuts exposent seulement la formule, le prix effectif et les dates, sans identifiants privés prestataire. Les pilotes classiques de test restent mensuels ; le nouveau tarif SasPay1500 XAF leur est appliqué pour les nouvelles commandes. Les tests isolés couvrent les trois formules chez chaque prestataire, tentative frauduleuse de prix, changement de plan interdit, anciens consentements et anciennes commandes3000 XAF.
 
 Livraison des formules :2e2c929 sur main, Production dpl_Bca5nVygLcddvJUUFJ6h6ABUHZVT Ready. 159 tests et parcours HTTP/Redis réussis ; création/annulation Sandbox annuelle15000 XAF sans débit ; lecture des2 anciennes commandes Live compatible sans écriture. Interface publique vérifiée320/390px avec compte simulé, contrôles privés des prestataires/maintenance réussis et achat anonyme401. Premier règlement Live de ces nouvelles offres non effectué automatiquement.
+
+## Coordonnées publiques retirées — 11 décembre 2026
+
+Sur demande du responsable, le nom et l’e-mail personnels sont retirés des pages et de la documentation courante. Nouvelles coordonnées attendues. COMMERCIAL_CONTACTS_VISIBLE reste désactivé par défaut ; seuls les futurs contacts approuvés pourront être republiés avec la valeur1. Les paramètres privés de contrôle des ventes ne sont pas publiés par leur simple présence.

@@ -1,14 +1,22 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 9 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 11 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
 ## État actuel — 9 décembre 2026
 
 - Production : grille régionale31pays appliquée sur /premium : pays confirmé→prix/devise, formule1/3/12mois. EUR4,57/13/50 ; XAF/XOF1500/4000/15000 ; autres monnaies selon la grille approuvée. Moyens vérifiés côté serveur : Stripe29pays, SasPay13pays ; Tunisie/Mauritanie sans moyen disponible pour le moment. Renouvellement manuel, Telegram/consentement obligatoires et anciens prix/durées préservés.
 - Contrôle privé des paiements le2décembre : ventes ouvertes, Stripe/SasPay vérifiés, maintenance fraîche. PREMIUM_SALES_ENABLED, STRIPE_LIVE_ENABLED, SASPAY_LIVE_ENABLED à1 en Production. Dernier déploiement applicatif vérifié Ready : dpl_2mk83k1caj8KB64S5gKbCSU9BwfA (source52421b9), moteur de reconnaissance version12 ; après l’audit et l’indexation du9décembre, inventaire public139titres (97films/42séries), Premium9titres connus (3films/6séries), compte du responsable autorisé pour /liste et aucun parcours gratuit via le bot réactivé.
 - Les essais Sandbox/Stripe test sont distincts et fermés sur le domaine Production. SasPay Sandbox paiement→webhook→commande Redis testé, signature rétablie. Aucun paiement/débit Live de test n’a été déclenché par l’agent ; premier règlement humain et attribution Live complète restent à observer.
-- Support réel : manuelrt1203@gmail.com ; nom/statut déclarés Rodrigue Emmanuel, entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
+- Coordonnées publiques retirées à la demande du responsable ; nouvelles coordonnées en attente. Statut déclaré : entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :238tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version12 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
+
+## Retrait des coordonnées personnelles — 11 décembre 2026
+
+Le responsable demande de retirer son nom et son e-mail personnels, en attendant de nouvelles coordonnées. Retirer les occurrences de la version courante du code et de la documentation ; ne pas recopier ces données dans la mémoire ni les rétablir depuis une ancienne décision. Les pages Support, Éditeur et Confidentialité affichent une attente de mise à jour ; les Conditions ne prétendent plus que ces coordonnées sont affichées. Aucun remplacement inventé.
+
+La publication des champs SELLER_NAME et SUPPORT_EMAIL exige désormais COMMERCIAL_CONTACTS_VISIBLE=1 ; sans ce consentement explicite, aucun nom/e-mail de ces paramètres privés n’est rendu. Les valeurs personnelles par défaut sont supprimées. Les paramètres privés utilisés par les contrôles de vente restent indépendants ; aucune donnée de commande ni compte de prestataire modifié, aucun historique Git réécrit. Attendre les nouvelles coordonnées du responsable avant toute republication.
+
+Validation locale :238tests unitaires réussis, lint0erreur (17avertissements existants), build réussi. Contrôle du masquage par défaut et avec le drapeau0, puis réactivation explicite avec des coordonnées fictives, réussi. Aucune occurrence du nom/e-mail personnels dans les fichiers suivis de la version courante. Absence de surcharge COMMERCIAL_CONTACTS_VISIBLE vérifiée sur Vercel : masquage par défaut effectif au prochain déploiement. Contrôle public après livraison restant à consigner.
 
 ## Derniers ajouts publics corrigés — 9 décembre 2026, soirée
 
@@ -743,7 +751,7 @@ Contrôles négatifs après essai : mauvaise signature HTTP400, signature avec a
 
 ### Finalisation et demande d’ouverture réelle — 19 novembre 2026
 
-Propriétaire demande de continuer/terminer le projet, puis explicitement d’ouvrir les paiements sans attendre l’adresse de domiciliation. Coordonnées communiquées : Rodrigue Emmanuel, statut déclaré entrepreneur individuel, France, support manuelrt1203@gmail.com ; pas d’adresse ni de référence d’immatriculation. Ne pas demander de publier son domicile dans le chat, ne pas inventer ces données ni prétendre à une vérification administrative. La consigne de fermeture pour la seule absence d’adresse est remplacée par cette demande explicite. En revanche, ne pas déclarer un encaissement disponible sans clés Live opérationnelles.
+Propriétaire demande de continuer/terminer le projet, puis explicitement d’ouvrir les paiements sans attendre l’adresse de domiciliation. Coordonnées communiquées : [identité personnelle retirée], statut déclaré entrepreneur individuel, France, support [adresse personnelle retirée] ; pas d’adresse ni de référence d’immatriculation. Ne pas demander de publier son domicile dans le chat, ne pas inventer ces données ni prétendre à une vérification administrative. La consigne de fermeture pour la seule absence d’adresse est remplacée par cette demande explicite. En revanche, ne pas déclarer un encaissement disponible sans clés Live opérationnelles.
 
 SasPay : vraie commande test 6c0778c8-ba19-46a0-bbe6-2063b06e12ce, compte précédemment authentifié, paiement Sandbox 1bb91aae-3ae4-4783-8fcb-473bb85db5a7, montant3000XAF, confirmed dans Redis test par le webhook réel (pas de confirmation locale), livraison ad9c58f2-c03e-4d2c-b3f7-6b8beded9eef HTTP200 sans ignored. Période du 19 novembre 09:45:18 UTC au 19 décembre même heure. Répétition de verify sans prolongation ; index live des accès toujours vide. Cela valide paiement→webhook→commande stockée, sans argent réel ni droit commercial ; pas encore un parcours navigateur SasPay réel.
 
