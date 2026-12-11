@@ -108,3 +108,5 @@ Retrait livré : source84d473c, Production dpl_3pRiF8Vaj6kWsw2VGaJrMeczYaL7 Read
 ## Contact public de remplacement — 11 décembre 2026
 
 Nom public approuvé : The Browser. Support : contactthebrowser@gmail.com. Ces coordonnées peuvent être publiées avec COMMERCIAL_CONTACTS_VISIBLE=1 après remplacement de SELLER_NAME et SUPPORT_EMAIL. Il ne s’agit pas d’une validation de l’identité juridique ni d’un changement des comptes Stripe/SasPay. Les anciennes coordonnées personnelles restent retirées de la version courante.
+
+Nouvelles coordonnées configurées et relues sur Production/Preview avec publication activée. Livré sourcec1dc4b2, Production dpl_2ZcaNxggVWPmG49x4kFYSAq3GNuR Ready. Lint et build réussis ;8pages publiques HTTP200 vérifiées, nouveau lien mailto présent sur Support/Éditeur/Confidentialité et aucune ancienne coordonnée personnelle.

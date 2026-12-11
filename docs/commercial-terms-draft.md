@@ -39,3 +39,7 @@ Ce document est une trame à compléter et vérifier selon l’activité et les 
 ## Informations communiquées le 19 novembre 2026
 
 [identité personnelle retirée], entrepreneur individuel (statut déclaré), en France ; adresse de support [adresse personnelle retirée]. Adresse de domiciliation et références d’immatriculation non communiquées. Le propriétaire demande explicitement de préparer l’ouverture des paiements sans attendre l’adresse : cette décision remplace la consigne antérieure de maintenir les ventes fermées pour ce seul motif. Les informations manquantes restent clairement signalées ; ne pas présenter la situation comme administrativement vérifiée. Ouverture technique conditionnée aux clés/secrets Live réellement configurés. Voir docs/live-payments.md.
+
+## Coordonnées publiques de remplacement — 11 décembre 2026
+
+Nom public : The Browser. E-mail de support approuvé : contactthebrowser@gmail.com. Coordonnées publiées sur Support, Éditeur et Confidentialité ; elles remplacent les coordonnées personnelles retirées. Ce nom public ne constitue pas une confirmation de l’identité juridique ni de l’immatriculation de l’exploitant.
