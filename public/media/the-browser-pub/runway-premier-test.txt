@@ -1,0 +1,12 @@
+Runway — premier essai The Browser
+
+Choisis le mode Image vers vidéo, importe 03-accueil-mobile.png, sélectionne le format vertical 9:16 et une durée courte parmi celles proposées.
+
+PROMPT À COPIER
+
+Publicité de cinéma en 3D photoréaliste pour The Browser, verticale 9:16. Utilise la capture fournie comme interface fidèle. Le plan commence par un cadrage très serré sur cette interface. La caméra recule doucement pour révéler un smartphone réaliste en verre et métal noir, flottant dans un studio graphite. Un éclairage ambré chaud souligne ses bords ; reflets doux, profondeur de champ subtile. Termine par un léger mouvement de caméra en arc autour du téléphone. L’interface de la capture reste stable, nette et reconnaissable sur l’écran. Mouvement continu, élégant et maîtrisé. Concentre la scène sur le téléphone et l’interface ; les slogans, les URL et le logo final seront composés au montage. Palette : graphite #101113 et ambre #e8b96b.
+
+Les deux essais utilisent la même capture et le même prompt pour comparer le réalisme du téléphone, la fluidité de la caméra et la stabilité de l’interface. Ces fonctions et durées peuvent varier selon le modèle et le compte. Génère d’abord ce seul plan ; le montage complet de 25 secondes vient ensuite.
+
+Site : https://the-browser-one.vercel.app/
+Canal Telegram public : https://t.me/TheBrowser365
