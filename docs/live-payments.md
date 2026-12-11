@@ -102,3 +102,5 @@ Livraison des formules :2e2c929 sur main, Production dpl_Bca5nVygLcddvJUUFJ6h6AB
 ## Coordonnées publiques retirées — 11 décembre 2026
 
 Sur demande du responsable, le nom et l’e-mail personnels sont retirés des pages et de la documentation courante. Nouvelles coordonnées attendues. COMMERCIAL_CONTACTS_VISIBLE reste désactivé par défaut ; seuls les futurs contacts approuvés pourront être republiés avec la valeur1. Les paramètres privés de contrôle des ventes ne sont pas publiés par leur simple présence.
+
+Retrait livré : source84d473c, Production dpl_3pRiF8Vaj6kWsw2VGaJrMeczYaL7 Ready. Huit pages publiques contrôlées sans nom/e-mail personnel ;238tests unitaires, lint et build réussis. Aucun paramètre de vente ni compte de prestataire modifié.
