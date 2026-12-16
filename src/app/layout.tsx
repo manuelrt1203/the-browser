@@ -6,6 +6,7 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { WebAnalytics } from "@/components/WebAnalytics";
 
 export const viewport: Viewport = { themeColor: "#101113", colorScheme: "dark" };
 
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><a href="#contenu" className="skip-link">Aller au contenu</a><SiteHeader /><div id="contenu" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">{children}</div><SiteFooter /><Suspense fallback={null}><MobileNavigation /></Suspense></body>
+      <body className="min-h-full flex flex-col"><a href="#contenu" className="skip-link">Aller au contenu</a><SiteHeader /><div id="contenu" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">{children}</div><SiteFooter /><Suspense fallback={null}><MobileNavigation /></Suspense><WebAnalytics /></body>
     </html>
   );
 }
