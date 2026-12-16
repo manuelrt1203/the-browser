@@ -21,7 +21,7 @@ export function findCopyPlans(query: string, posts: ChannelPost[]): CopyPlan[] {
   if (!byId && !normalize(q)) return [];
   const plans = new Map<string, CopyPlan & { names: Set<string> }>();
   for (const post of posts) {
-    if (!Number.isSafeInteger(post.messageId) || post.messageId < 1 || !/\.(mp4|mkv|avi|mov|webm|m4v|mpeg|mpg|ts)$/i.test(post.fileName ?? "")) continue;
+    if (!Number.isSafeInteger(post.messageId) || post.messageId < 1 || !(post.mediaType === "video" || /\.(mp4|mkv|avi|mov|webm|m4v|mpeg|mpg|ts)$/i.test(post.fileName ?? ""))) continue;
     for (const title of post.titles) {
       if (kind && kind !== title.kind) continue;
       const key = `${title.kind}-${title.id}`, known = requestedTitles.find(t => t.kind === title.kind && t.id === title.id);

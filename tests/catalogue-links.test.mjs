@@ -3,6 +3,17 @@ import assert from 'node:assert/strict';
 import {sortCatalogue,telegramMessageUrl,publicationsForTitle} from '../src/lib/catalogue-links.ts';
 const post=(messageId,titles,extra={})=>({messageId,version:100,updateId:1,text:'',pending:[],titles,...extra});
 
+test('vidéo Telegram sans extension correcte : épisode conservé avant les suivants et annonce écartée',()=>{
+ const ref=episode=>({kind:'serie',id:21510,season:4,episode});
+ const posts={
+  '-1004339801492:10':post(10,[ref(1)],{fileName:'White Collar S04E01mkv',mediaType:'video'}),
+  '-1004339801492:11':post(11,[ref(1)],{mediaType:'photo'}),
+  '-1004339801492:12':post(12,[ref(2)],{fileName:'White Collar S04E02.mkv'}),
+ };
+ const result=publicationsForTitle('serie-21510',posts);
+ assert.deepEqual(result.map(p=>[p.messageId,p.episode,p.hasMedia]),[[10,1,true],[12,2,true]]);
+});
+
 test('tri français naturel et stable sans modifier la liste fournie',()=>{
  const names=['Shrek 10','Éternels','avatar','Shrek 2','Aladdin'];
  const items=names.map((title,n)=>({title,id:String(n),year:2026}));

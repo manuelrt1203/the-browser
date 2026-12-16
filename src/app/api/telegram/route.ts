@@ -80,6 +80,7 @@ export async function POST(request: Request) {
       updateId: update.update_id,
       text,
       ...(fileName ? { fileName } : {}),
+      ...(post.video ? {mediaType: "video" as const} : post.document ? {mediaType: "document" as const} : Array.isArray(post.photo) ? {mediaType: "photo" as const} : {}),
       resolutionVersion: RESOLUTION_VERSION,
       titles: parsed.titles,
       pending: parsed.pending,

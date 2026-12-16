@@ -10,6 +10,8 @@ export type ChannelPost = {
   titles: { kind: "film" | "serie"; id: number; expectedTitle?: string; verifiedNames?: string[]; year?: number; season?: number; episode?: number; sourceEpisode?: { season: number; episode: number; verifiedBy: "owner" } }[];
   resolutionVersion?: number;
   fileName?: string;
+  /** Media type reported by Telegram, independent of the filename extension. */
+  mediaType?: "video" | "document" | "photo";
   review?: { input: string; reason: string; candidates?: { kind: "film" | "serie"; id: number; title: string; year?: number }[] }[];
   pending: string[];
 };
@@ -127,6 +129,7 @@ function validateState(value: unknown): asserts value is State {
   for (const post of Object.values(value.posts)) {
     if (!post || !Number.isSafeInteger(post.messageId) || !Number.isSafeInteger(post.version) || !Number.isSafeInteger(post.updateId) ||
       typeof post.text !== "string" || !Array.isArray(post.titles) || !Array.isArray(post.pending) ||
+      (post.mediaType !== undefined && !["video", "document", "photo"].includes(post.mediaType)) ||
       (post.resolutionVersion !== undefined && (!Number.isSafeInteger(post.resolutionVersion) || post.resolutionVersion < 0)) ||
       (post.fileName !== undefined && typeof post.fileName !== "string") ||
       (post.review !== undefined && (!Array.isArray(post.review) || !post.review.every((item: { input?: unknown; reason?: unknown }) => item && typeof item.input === "string" && typeof item.reason === "string"))) ||

@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {copyCommand,findCopyPlans} from '../src/lib/telegram-copy-plan.ts';
 
 const post=(messageId,kind,id,title,season,episode,year)=>({messageId,version:1,updateId:1,text:title,fileName:`video${messageId}.mp4`,pending:[],titles:[{kind,id,expectedTitle:title,verifiedNames:[title],season,episode,year}]});
+test('copier : type vidéo Telegram reconnu avec extension absente ou mal formée',()=>{
+ const files=[{...post(1,'serie',21510,'White Collar',4,1,2009),fileName:'White Collar S04E01mkv',mediaType:'video'},post(2,'serie',21510,'White Collar',4,2,2009),{...post(3,'serie',21510,'White Collar',4,3,2009),fileName:'advert.apk',mediaType:'document'}];
+ assert.deepEqual(findCopyPlans('White Collar',files)[0].messages.map(p=>p.messageId),[1,2]);
+});
 test('copier : commandes privées françaises, mention du bot, statut et destination fixe',()=>{
  assert.deepEqual(copyCommand('/copier@Thebrowser365_bot série Tout le monde déteste Chris vers le canal Premium'),{status:false,query:'série Tout le monde déteste Chris'});
  assert.deepEqual(copyCommand('copier film Avatar'),{status:false,query:'film Avatar'});

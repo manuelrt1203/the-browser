@@ -315,3 +315,9 @@ La réception exige Vercel Production, TELEGRAM_INBOX_ENABLED=1 et un identifian
 Éditions plus récentes protégées contre les livraisons anciennes ; reprises identiques sans doublon. Aucune vidéo téléchargée, aucun contenu ajouté au catalogue public ou publié dans Telegram par cette réception. Après renvoi, examiner le lot, vérifier titre/saison/épisode et préparer des copies avec nouvelles légendes vers le seul canal public demandé. Ne pas réactiver les anciens sommaires ou files de légendes.
 
 Réception livrée : source8beb8a8, dpl_zQJDPNprpq6MZwkh1LHkLxkBxsu6 Ready. Deux paramètres de Production relus, un seul opérateur configuré. edited_message ajouté aux événements en préservant URL/secret/file existants.243tests unitaires, Redis isolé réel, parcours HTTP existant, lint ciblé et build réussis. Au contrôle, boîte privée vide : il reste à renvoyer les vrais fichiers et à traiter le lot demandé ; aucune publication ni nouvelle légende appliquée à ce stade.
+
+## Publication White Collar depuis la réception privée
+
+Sur demande du responsable, les médias privés White Collar sont publiés dans le public avec nouvelles légendes, sans reprise de l’ancienne organisation.81épisodes de6saisons et5affiches originales ;14annexes publicitaires/APK écartées. Les3épisodes absents initialement sont renvoyés et ajoutés ; doublonS04E05 ignoré. Identité des médias réutilisés et légendes de réponse vérifiées, reçus privés persistants pour éviter les doubles envois. Aucun lien publicitaire transmis dans les légendes.
+
+Le type média Telegram est conservé comme mediaType dans ChannelPost et pris en compte pour les liens et plans de copie. Un fichier reconnu par Telegram comme vidéo reste un fichier vidéo même si son nom a une extension manquante/mal formée (S04E01mkv). Le nom original n’est pas falsifié. Les anciennes données sans ce champ gardent leur détection par extension.245tests unitaires, lint ciblé et build validés ; contrôle Production à consigner.
