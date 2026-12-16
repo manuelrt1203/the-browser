@@ -10,6 +10,7 @@ import { after } from "next/server";
 import { telegramCopyService } from "@/lib/telegram-copy";
 import {telegramListService, telegramListEnabled, savePremiumListPost} from "@/lib/telegram-list";
 import {verifiedOrganisationCaption} from "@/lib/telegram-organisation-worker";
+import {receivePrivateMedia} from "@/lib/telegram-inbox";
 
 export const maxDuration = 300;
 
@@ -39,8 +40,10 @@ export async function POST(request: Request) {
       return Response.json({ ok: true });
     } catch { return Response.json({ error: "Admission différée, réessayer" }, { status: 503 }); }
   }
-  if (update.message || update.callback_query) {
+  if (update.message || update.edited_message || update.callback_query) {
     try {
+      const received = await receivePrivateMedia(update);
+      if (received) return Response.json(received);
       const list = await telegramListService().command(update);
       if (list) return Response.json(list.reply);
       const copier = telegramCopyService();

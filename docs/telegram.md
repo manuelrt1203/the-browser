@@ -305,3 +305,11 @@ Livraison du correctif soirée : main040c239, dpl_Ecog1uNsPE55NbF6vPMnskxwD9RX R
 Recherche du site étendue aux noms originaux TMDB et alias publics vérifiés, pour retrouver les œuvres dont le titre affiché est français (Extraction/Tyler Rake, Never Have I Ever/Mes premières fois). Aucun fichier ni titre privé introduit.238tests unitaires, lint et build validés localement.
 
 Extension de recherche livrée : source52421b9, dpl_2mk83k1caj8KB64S5gKbCSU9BwfA Ready. Cinq recherches Chromium réelles validées, audit Production final139titres/cartes et1742liens,0manquant/écart. Aucun appel de modification Telegram.
+
+## Réception privée avant publication dans le canal gratuit
+
+Sur demande du responsable : récupérer les médias envoyés au bot, retirer les anciennes légendes et légender correctement les épisodes avant publication dans le public. L’ancien webhook ignorait ces médias privés et ne permet pas de relire les envois déjà acquittés : le responsable doit renvoyer le lot après activation.
+
+La réception exige Vercel Production, TELEGRAM_INBOX_ENABLED=1 et un identifiant explicitement présent dans TELEGRAM_INBOX_ADMIN_IDS. Le compte émetteur doit être humain et le chat privé doit correspondre à ce même identifiant. Les vidéos, documents et photos sont stockés comme métadonnées privées dans the-browser:{telegram-inbox}:ID : identifiants de fichiers, nom, légende source, groupe d’album et numéros/date du message. Le hash expire après sept jours d’inactivité. Les messages texte de connexion, coordonnées du profil et liens intégrés aux légendes ne sont pas enregistrés.
+
+Éditions plus récentes protégées contre les livraisons anciennes ; reprises identiques sans doublon. Aucune vidéo téléchargée, aucun contenu ajouté au catalogue public ou publié dans Telegram par cette réception. Après renvoi, examiner le lot, vérifier titre/saison/épisode et préparer des copies avec nouvelles légendes vers le seul canal public demandé. Ne pas réactiver les anciens sommaires ou files de légendes.
