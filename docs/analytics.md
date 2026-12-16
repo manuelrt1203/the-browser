@@ -17,3 +17,5 @@ Vercel → projet the-browser → Analytics. Visiter le site publié et naviguer
 Source9dbb488, dpl_Hfypnu8zbiGTptmMAcYqzGau7Q2V Ready.247tests unitaires, lint ciblé et build réussis. Vérification navigateur isolé avec profil de test simulant un navigateur ordinaire : consultations de /, /support et /confidentialite acceptées HTTP200, navigation Next conservée, un seul script, retrait effectif des paramètres/fragments synthétiques, événement personnalisé de test bloqué, aucun cookie d’analyse/attribution ajouté et aucune erreur CSP. Ce contrôle émet quelques visites synthétiques ; il ne constitue pas un relevé de vrais visiteurs ni une lecture des chiffres agrégés dans le tableau de bord.
 
 Documentation officielle consultée : https://vercel.com/docs/analytics/quickstart et https://vercel.com/docs/analytics/redacting-sensitive-data.
+
+Après validation, l’API du projet confirme webAnalytics.hasData=true. Les données sont présentes ; aucun nombre précis de visiteurs réels n’est affirmé. Tableau de bord : https://vercel.com/manuels-projects-d0a3bea0/the-browser/analytics.
