@@ -2,6 +2,16 @@
 
 Mise à jour : 17 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
+## Sauvegardes Telegram privées — 17 décembre 2026
+
+Le responsable abandonne l’archive Discord et demande deux canaux de secours Telegram privés distincts : gratuit et Premium. Les deux liens de messages ont été fournis et les destinations vérifiées par getChat/getChatMember : privées sans username, bot administrateur autorisé à publier. Sources commerciales, protection des originaux, webhook, paiements et variables d’accès inchangés. Copie serveur Telegram avec légendes conservées, notifications silencieuses et protect_content=true sur les copies ; pas de téléchargement vidéo ni de suppression d’originaux.
+
+Premium : balayage des IDs source1–480 terminé ; **433publications copiées**,433IDs de destination uniques et croissants vérifiés par reçus. Il s’agit du dernier ID connu au lancement, pas d’une synchronisation automatique des publications futures. Les emplacements absents/incompatibles sont ignorés par copyMessages ; aucun nombre fictif d’épisodes inventé.
+
+Gratuit : lots source1–500 terminés,**334copies confirmées**. Lot501–600 interrompu par400 « failed to send message #1 … Message was not forwarded ». Statut Redis durable uncertain, car le code officiel Bot API confirme qu’un échec multisend peut masquer des livraisons partielles. Des copies de ce lot sont effectivement présentes : ne jamais relancer le lot en bloc, ni annoncer le gratuit terminé. Les plages601–2679 ne sont pas encore copiées. Rapprocher d’abord les copies réelles avec un export JSON du seul canal de sauvegarde gratuit, sans médias, puis reprendre sans doublons et dans l’ordre.
+
+Audit metadata limité, sans changer fichiers/légendes : boutons temporaires retirés ; le dernier bouton363 a été nettoyé après429. Certains edits renvoient not modified même pour une publication existante, ce retour ne prouve donc pas l’absence. Copie temporaire407 de destination338 confirmée puis supprimée ; aucun message de vérification restant. Un essai forwardMessage dans la sauvegarde protégée a été refusé ; ne pas contourner cette protection. Aucun renvoi aveugle du lot incertain. Rapports, mapping exact privé, plan figé, reçus Redis et scripts hors dépôt : /workspace/telegram-backups/ (state-private.json, verification-summary.json, README.md). Ces fichiers ne sont pas une sauvegarde externe des vidéos. Pas de changement applicatif ni de déploiement ; hébergement Streaming toujours en pause.
+
 ## État actuel — 9 décembre 2026
 
 - Production : grille régionale31pays appliquée sur /premium : pays confirmé→prix/devise, formule1/3/12mois. EUR4,57/13/50 ; XAF/XOF1500/4000/15000 ; autres monnaies selon la grille approuvée. Moyens vérifiés côté serveur : Stripe29pays, SasPay13pays ; Tunisie/Mauritanie sans moyen disponible pour le moment. Renouvellement manuel, Telegram/consentement obligatoires et anciens prix/durées préservés.
