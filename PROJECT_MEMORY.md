@@ -1,6 +1,6 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 11 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 17 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
 ## État actuel — 9 décembre 2026
 
@@ -9,6 +9,16 @@ Mise à jour : 11 décembre 2026. Ce document décrit les décisions du proprié
 - Les essais Sandbox/Stripe test sont distincts et fermés sur le domaine Production. SasPay Sandbox paiement→webhook→commande Redis testé, signature rétablie. Aucun paiement/débit Live de test n’a été déclenché par l’agent ; premier règlement humain et attribution Live complète restent à observer.
 - Nouvelles coordonnées publiques approuvées : The Browser, contactthebrowser@gmail.com. Le nom et l’e-mail personnels précédents restent retirés. Statut déclaré : entrepreneur individuel en France. Adresse de domiciliation et immatriculation manquantes signalées. Ouverture explicitement demandée malgré ces informations incomplètes ; ne pas prétendre à une validation administrative.
 - Code et outillage vérifiés :247tests unitaires, HTTP webhook/paiements isolé, lint et build réussis pour la version12 ;13résultats Redis listes/import Premium validés lors de sa préparation. Chromium Production : sixfiches, affiches/liens, Violetta240épisodes et filtre saison80,320/390px. Ordonnanceur externe actif toutes5min, GitHub en secours. Ne pas réappliquer les anciens diagnostics de clé Stripe401 ou de marqueur HMAC : ils sont résolus.
+
+## Tracker : remplacement du lot après contrôle de complétude — 17 décembre 2026
+
+Le responsable a demandé de vérifier le nouveau lot envoyé au bot avant de remplacer les anciennes publications du canal gratuit.55documents MP4 et3affiches reçus ; saisons1à3 complètes selon TMDB211288/Tracker2024 :13/20/22épisodes. Aucun doublon de numérotation ni d’identité de fichier dans ce lot. Les six compléments S02E15–S02E20 sont maintenant présents. Les trois affiches d’origine ont été inspectées visuellement ; aucune affiche générée, aucun sommaire ou message de navigation ajouté. La saison4 ne faisait pas partie du lot ni du remplacement.
+
+58nouvelles publications confirmées dans l’ordre saison1→2→3, de2583à2640, avec légendes « Tracker (2024) — SxxExx » et affiches « Tracker (2024) ». Les fichiers reçus comme documents sont conservés comme documents ; identité du média et nom de fichier vérifiés dans chaque réponse Telegram. Les49anciens épisodes et3anciennes affiches (2531–2582) ont été supprimés seulement après confirmation de tous les remplaçants, contrôle de leur index et vérification que les anciens messages n’avaient pas changé. Retrait de ces seules52références Redis après acquittement Telegram. Deux pauses429 respectées ; réservations, reçus et plan privés persistants permettent une reprise sans double envoi. Aucun contenu Premium ou autre titre modifié.
+
+Vérification finale réelle :58publications,55épisodes uniques,3affiches,13/20/22dans l’ordre et aucun lien ancien conservé dans l’index. Inventaire de copie du bot55épisodes. Cache « catalogue » invalidé via la commande native Vercel, sans lecture du secret webhook sensible. Catalogue public rendu :55épisodes et58liens exacts ; premier épisode https://t.me/TheBrowser365/2584, affiches2583/2597/2618, saison2 épisodes2598–2617. Chromium Production : fiche Tracker2024 unique, affiche chargée,55épisodes, filtre saison2→20liens triés et largeurs390/320sans débordement. Contrôle de numérotation, d’identité des médias et de publication ; pas de visionnage intégral des55fichiers.
+
+Aucun code applicatif, webhook, paiement ou déploiement modifié. Rapports et scripts privés hors dépôt : /workspace/telegram-tracker-replacement/ (plan-private.json, receipts-private.json, complete.json, verification.json, browser-verification.json). Ne pas relancer les anciens plans de nettoyage2531–2582. Le projet Streaming reste en pause ; son export initial doit être resynchronisé avant sa prochaine livraison pour abandonner les anciens liens.
 
 ## Vercel Web Analytics : installation demandée
 
