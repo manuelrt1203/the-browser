@@ -4,6 +4,7 @@ import type { Kind, Title } from "@/data/catalogue";
 import { requestedTitles, revokedLegacyReferences } from "@/data/selection";
 import { normalizeTitle } from "./telegram-resolution.ts";
 import type { Reference } from "./telegram-resolution.ts";
+import { isSpartacusPrequel, presentSpartacusPrequel, type CatalogueSeason } from "./catalogue-season-presentation.ts";
 
 import { hasCatalogueStorage, readChannelState } from "@/lib/telegram-store";
 
@@ -101,6 +102,13 @@ async function fetchTitle(ref: Pick<Reference, "kind" | "id" | "year" | "expecte
   return toTitle(item, kind);
 }
 
+async function fetchSpartacusPrequel(): Promise<CatalogueSeason> {
+  "use cache";
+  cacheLife("days");
+  cacheTag("tmdb-metadata");
+  return tmdb<CatalogueSeason>("/tv/46296/season/0");
+}
+
 /** Les titres de `selection`, dans l'ordre, avec affiche et synopsis TMDB. */
 export async function getCatalogue(): Promise<Title[]> {
   "use cache";
@@ -148,7 +156,9 @@ export async function getCatalogue(): Promise<Title[]> {
           title.latestPublicationId = latestPublicationIdForTitle(title.id, storedPosts);
           title.telegramPublications = publications;
         }
-        titles.push(title);
+        titles.push(isSpartacusPrequel(title)
+          ? presentSpartacusPrequel(title, await fetchSpartacusPrequel())
+          : title);
       }
     } else if (!(result.reason instanceof TmdbError && result.reason.status === 404)) {
       // Une erreur autre qu'un identifiant inconnu : on ne met pas un catalogue incomplet en cache.
