@@ -1,6 +1,14 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 17 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 19 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+
+## Nouveautés transférées aux backups respectifs — 19 décembre 2026
+
+Sur demande explicite du responsable, incrément des deux sauvegardes privées terminé :**129nouvelles publications du gratuit (source2680–2808),26du Premium (481–506)**. Trois lots85/44/26 avec copyMessages ; exactement155IDs de destination confirmés, uniques/croissants par canal et tous supérieurs aux dernières copies précédentes. Ajouts dans le backup gratuit2161–2289 et dans le backup Premium436–461. Les fichiers, affiches et légendes actuelles sont conservés par la copie native (remove_caption=false), sans téléchargement, suppression ni modification d’original ; notifications silencieuses et copies protégées. Les nouveaux ajouts incluent les légendes corrigées de Spartacus/Beauty and the Beast/Gangs of London/The Drop et Peaky Blinders.
+
+**Totaux courants :2286publications confirmées dans le backup gratuit,459dans le backup Premium. Checkpoints courants :2808et506.** Les deux destinations et droits du bot sont revérifiés avant copie ; elles restent privées au contrôle final. Source texte/nom de fichier inchangés après opération ; aucun nouvel ajout observé après2808/506, verrou libéré. Réservations Redis avant envoi et reçus privés après confirmation ; aucun retry ambigu, aucun ancien lot renvoyé. state-private.json et snapshots Redis actualisés ; les anciens rapports/plans2679/480 sont conservés comme historique, sans modification.
+
+Pour le prochain incrément, lire les snapshots Redis/state-private.json et commencer après2808/506 (donc2809/507 à cet instant), pas après les anciennes bornes2679/480. Ne pas rejouer le plan figé de ce travail :script --apply protégé après sa vérification finale. Rapports hors Git : /workspace/telegram-backups/increment-2680-481/ (plan-private.json,complete.json,verification.json et3reçus de lots), /workspace/telegram-backups/verification-latest.json. **Copie ponctuelle uniquement :la sauvegarde automatique des futurs ajouts reste non activée.** Aucun changement applicatif, push, déploiement, webhook ou variable d’accès Premium.
 
 ## Nouveaux ajouts Chicago P.D., Gangs of London et Peaky Blinders ; précision Spartacus
 
