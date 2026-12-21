@@ -1,4 +1,14 @@
-# Accès au canal Premium — préparation
+# Accès au canal Premium
+
+## Expiration :comptes administrateurs et état des ordonnanceurs
+
+Depuis le correctif du21décembre2026, un rôle Telegram `administrator` ou `creator` renvoie `protected` :ce compte ne doit pas être retiré et n’est pas une erreur de maintenance. Le rôle est relu à chaque passage ; s’il disparaît, l’absence d’abonnement actif entraîne le retrait normal. Cette protection ne prolonge ni ne valide le paiement et ne marque pas l’abonnement comme actif. Les échecs de lecture Redis/paiements, de réponse Telegram ou de verrou restent bloquants et comptés en `failed`.
+
+Les deux ordonnanceurs utilisent désormais `POST /api/premium/access/expire/run` :checkpoint partagé, verrou global et mise à jour `last-success` après un cycle complet sans erreur. GitHub garde la même audience OIDC exacte déjà validée (`/api/premium/access/expire`), sans modification de signature ni des restrictions dépôt/workflow/main. Il reprend un checkpoint503sanséchec et attend un409concurrent ; un vrai échec ou une réponse invalide fait échouer le workflow. L’endpoint de lot historique reste disponible et renvoie503si `failed>0`.
+
+Les erreurs serveur journalisent seulement un code opérationnel fixe, jamais l’exception brute, les identifiants de membres ou un secret. Le compteur `protected` est informatif pour l’appel en cours et ne doit pas être assimilé à un paiement actif. La cadence configurée cron-job.org est cinq minutes ; vérifier l’historique réel et l’état enabled après tout incident ou désactivation automatique.
+
+Les sections datées ci-dessous décrivent l’historique de préparation et d’activation.
 
 Le propriétaire autorise le déploiement et l’activation le 16 novembre 2026. Les résultats de livraison sont consignés dans PROJECT_MEMORY.md ; ce guide décrit le fonctionnement. Aucun test de paiement ne devient un droit réel.
 

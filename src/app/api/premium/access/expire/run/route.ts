@@ -3,6 +3,7 @@ import { premiumMaintenanceAuthorized } from "@/lib/premium-maintenance-auth";
 import { expireChannelAccessBatch, premiumChannelAccessEnabled } from "@/lib/premium-channel-access";
 import { premiumRedisCommand } from "@/lib/premium-redis";
 import { runExpirationSweep } from "@/lib/premium-expiration-sweep";
+import { expirationFailureCode } from "@/lib/premium-expiration-errors";
 
 export const maxDuration = 300;
 const prefix = "the-browser:{premium:live}:expiration-sweep:";
@@ -35,7 +36,10 @@ export async function POST(request: Request) {
     });
     if (result.complete && result.failed === 0) await premiumRedisCommand(["SET", `${prefix}last-success`, new Date().toISOString()]);
     return Response.json(result, { status: result.complete && result.failed === 0 ? 200 : 503, headers });
-  } catch { return Response.json({ error: "Contrôle à reprendre" }, { status: 503, headers }); }
+  } catch (error) {
+    console.error("premium_expiration_sweep_failed", { code: expirationFailureCode(error) });
+    return Response.json({ error: "Contrôle à reprendre" }, { status: 503, headers });
+  }
   finally {
     if (acquired) await premiumRedisCommand(["EVAL", "if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end return 0", 1, lock, token]).catch(() => {});
   }

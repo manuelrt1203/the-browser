@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { premiumRedis, premiumRedisCommand } from "./premium-redis.ts";
 import type { StoredPremiumOrder } from "./premium-redis.ts";
 import { hasPremiumAccess } from "./subscription.ts";
+import { expirationFailureCode } from "./premium-expiration-errors.ts";
 
 export function premiumChannelAccessEnabled() {
   return process.env.PREMIUM_TELEGRAM_ACCESS_ENABLED === "1" && process.env.PREMIUM_ENVIRONMENT === "live";
@@ -99,7 +100,10 @@ export function channelAccessService(channel: string, store: AccessStore, bot: C
     }
     await store.assertLease();
     const member = await bot.member(user);
-    if (["administrator", "creator"].includes(member)) throw new Error("Compte administrateur protégé");
+    // Administrative membership is independent of paid access. Recheck the role
+    // every sweep so losing that role never creates a permanent exemption.
+    if (["administrator", "creator"].includes(member)) return "protected";
+    if (!["member", "restricted", "kicked", "left"].includes(member)) throw new Error("Statut Telegram invalide");
     if (record.invite && record.inviteExpiresAt! > clock().getTime() / 1000) {
       await store.assertLease(); await bot.revoke(record.invite);
     }
@@ -185,9 +189,14 @@ export async function expireChannelAccessBatch(cursor = "0") {
   if (!/^\d+$/.test(cursor)) throw new Error("Curseur invalide");
   const response = await premiumRedisCommand(["SSCAN", `${prefix}users`, cursor, "COUNT", 25]);
   if (!Array.isArray(response) || !Array.isArray(response[1])) throw new Error("Index invalide");
-  let failed = 0;
+  let failed = 0, protectedCount = 0;
   for (const user of response[1]) {
-    try { await withChannelAccess(String(user), service => service.expire(String(user))); } catch { failed++; }
+    try {
+      if (await withChannelAccess(String(user), service => service.expire(String(user))) === "protected") protectedCount++;
+    } catch (error) {
+      failed++;
+      console.error("premium_expiration_member_failed", { code: expirationFailureCode(error) });
+    }
   }
-  return { cursor: String(response[0]), processed: response[1].length, failed };
+  return { cursor: String(response[0]), processed: response[1].length, failed, protected: protectedCount };
 }

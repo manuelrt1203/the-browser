@@ -25,3 +25,10 @@ test('rejette checkpoints et réponses incohérents',async()=>{
  const f=fixture([],{cursor:'bad',failed:0});await assert.rejects(runExpirationSweep(f.deps));assert.equal(f.seen.length,0);
  const invalid=fixture([{cursor:'0',processed:1,failed:2}]);await assert.rejects(runExpirationSweep(invalid.deps));assert.equal(invalid.saved.length,0);
 });
+test('un administrateur protégé ne compte pas comme échec du balayage',async()=>{
+ const f=fixture([{cursor:'1',processed:1,failed:0,protected:1},{cursor:'0',processed:1,failed:0}]);
+ assert.deepEqual(await runExpirationSweep(f.deps),{complete:true,cursor:'0',processed:2,failed:0,protected:1});
+});
+test('un compteur protégé incohérent ne peut pas masquer des erreurs',async()=>{
+ const f=fixture([{cursor:'0',processed:1,failed:1,protected:1}]);await assert.rejects(runExpirationSweep(f.deps),/Lot invalide/);assert.deepEqual(f.saved,[]);
+});

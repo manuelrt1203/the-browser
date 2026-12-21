@@ -44,8 +44,20 @@ test('Accès canal : retrait expiré, reprise après échec de débannissement e
 });
 test('Accès canal : administrateurs protégés et perte de verrou sans action',async()=>{
  const record={userId:'123',channelId:'-100123',status:'member',expiresAt:end};
- const f=fixture(record);f.orders=[];f.member='administrator';await assert.rejects(()=>f.service.expire('123'));assert.deepEqual(f.calls,[]);
+ const f=fixture(record);f.orders=[];f.member='administrator';assert.equal(await f.service.expire('123'),'protected');assert.deepEqual(f.calls,[]);assert.deepEqual(f.record,record);
+ const admin=fixture();admin.member='administrator';await assert.rejects(()=>admin.service.invite('123'),/administrateur protégé/);assert.deepEqual(admin.calls,[]);
  const g=fixture();g.lease=false;await assert.rejects(()=>g.service.invite('123'));assert.deepEqual(g.calls,[]);
+});
+test('Accès canal : protection relue, puis retrait si le rôle administrateur disparaît',async()=>{
+ const record={userId:'123',channelId:'-100123',status:'member',expiresAt:'2026-11-01T00:00:00Z'};
+ const f=fixture(record);f.orders=[];f.member='creator';assert.equal(await f.service.expire('123'),'protected');assert.deepEqual(f.calls,[]);
+ f.member='member';assert.equal(await f.service.expire('123'),'expired');assert.deepEqual(f.calls,[['ban'],['unban']]);
+});
+test('Accès canal : une panne de lecture des paiements ou un statut inconnu interdit le retrait',async()=>{
+ const record={userId:'123',channelId:'-100123',status:'member',expiresAt:'2026-11-01T00:00:00Z'};
+ const f=fixture(record);f.orders=[];f.member='unexpected';await assert.rejects(()=>f.service.expire('123'),/Statut Telegram invalide/);assert.deepEqual(f.calls,[]);
+ const calls=[];const service=channelAccessService('-100123',{load:async()=>record,save:async()=>calls.push('save'),assertLease:async()=>{}},{member:async()=>{calls.push('member');return 'member'},ban:async()=>calls.push('ban')},async()=>{throw Error('Redis indisponible')},()=>now);
+ await assert.rejects(()=>service.expire('123'),/Redis/);assert.deepEqual(calls,[]);
 });
 test('Accès canal : activation impossible dans environnement test',()=>{
  const names=['PREMIUM_ENVIRONMENT','PREMIUM_TELEGRAM_ACCESS_ENABLED'];const old=names.map(n=>process.env[n]);
