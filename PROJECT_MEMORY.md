@@ -2,6 +2,14 @@
 
 Mise à jour : 21 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
+## Le Roi Lion :version2019 clarifiée, source et backup corrigés
+
+Le responsable précise que Le Roi Lion et Mufasa2024 sont deux films distincts, et décrit Le Roi Lion comme un film3D/en images réalistes. Cette description désigne **Le Roi Lion(2019), TMDB420818**, corroboré par la durée vidéo7096s (TMDB118min) ; elle ne constitue pas un visionnage indépendant de tout le fichier. **Mufasa : Le Roi Lion(2024), TMDB762509**, reste distinct et inchangé. Le point en attente1994/2019 pour2856 est résolu ; ne pas le redemander ni généraliser cette identité aux autres publications de la franchise.
+
+Source publique2856 et copie existante du backup gratuit2337 légendées **Le Roi Lion(2019)**. Les deux réponses Telegram d’édition contiennent le même file_unique_id vidéo que le fichier inspecté auparavant :identité source/copie vérifiée, fichier/ordre/IDs conservés, aucune nouvelle copie et aucune suppression. Référence publique420818/2019 ajoutée, pending/review vidés, preuve exacte caption/fichier pour les échos du webhook. Mise à jour CAS et archive de la valeur précédente ; snapshot de copie, checkpoints2930/517 et totaux2407/469 inchangés.
+
+Cache catalogue invalidé ; domaine réel vérifié :fiche Le Roi Lion2019, affiche officielle /pOG7JuPrz1Q5NtuQHAt5jzgtQzN.jpg disponibleHTTP200 et lien2856 ; fiche Mufasa2024 avec2858, aucune confusion avec le film1994/TMDB8587. Pas de test de lecture intégrale ni de nouveau déploiement. Rapports privés : /workspace/lion-king-2019-correction/ (complete.json,verification.json,réponses source/backup) ; /workspace/telegram-additions-after-2854/verification-current.json clôt la question en attente. L’édition postérieure à la copie est consignée dans /workspace/telegram-backups/increment-2855-508/caption-updates.json et dans state-private.json/verification-latest.json ; ne pas rejouer les anciennes copies pour changer une légende. Les demandes antérieures Carnets2853/Tokyo2854 et la sauvegarde automatique restent inchangées.
+
 ## The Chosen, SWAT, nouveaux films et incrément backup — 21 décembre 2026
 
 Nouveau lot après2854/507 :76publications publiques2855–2930,10Premium508–517 inspectées.80publications traitées pour leurs légendes (72public,8Premium),79identités résolues et1titre Le Roi Lion conservé sans année en attente de confirmation. Fichiers, types, ordre et IDs conservés ; aucune nouvelle mise en page, aucune suppression de message Telegram. Annonce2859, aide aux sous-titres2929 et Bon visionnage2930 restent tels quels.517 sans métadonnées reste intact, son contenu précis n’est pas identifié et ne doit pas être assimilé d’office à un sticker.
