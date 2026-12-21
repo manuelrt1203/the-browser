@@ -8,6 +8,8 @@ Les deux ordonnanceurs utilisent désormais `POST /api/premium/access/expire/run
 
 Les erreurs serveur journalisent seulement un code opérationnel fixe, jamais l’exception brute, les identifiants de membres ou un secret. Le compteur `protected` est informatif pour l’appel en cours et ne doit pas être assimilé à un paiement actif. La cadence configurée cron-job.org est cinq minutes ; vérifier l’historique réel et l’état enabled après tout incident ou désactivation automatique.
 
+Incident du 19 au 21 décembre 2026 résolu : correctif `0a7ca8d` déployé en Production. Le compte expiré enregistré était administrateur ; son exemption était à tort comptée comme un échec. Redis était fonctionnel. Cron-job.org 8897858 réactivé en conservant ses paramètres, puis premier passage naturel réussi le 21 décembre à 13:31:05 UTC (HTTP 200, prévu à 13:30). Workflow GitHub manuel [50810807871](https://github.com/manuelrt1203/the-browser/actions/runs/50810807871) réussi sur le même commit. Checkpoint final cursor 0/failed 0, dernier succès actualisé, aucun verrou bloqué. Les deux endpoints ont retourné processed 1/failed 0/protected 1 ; aucun membre ordinaire expiré n’était enregistré lors de ce contrôle, donc aucun retrait réel à annoncer.
+
 Les sections datées ci-dessous décrivent l’historique de préparation et d’activation.
 
 Le propriétaire autorise le déploiement et l’activation le 16 novembre 2026. Les résultats de livraison sont consignés dans PROJECT_MEMORY.md ; ce guide décrit le fonctionnement. Aucun test de paiement ne devient un droit réel.
