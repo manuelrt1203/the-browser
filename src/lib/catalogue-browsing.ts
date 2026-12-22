@@ -1,6 +1,10 @@
 import type { Title } from "../data/catalogue.ts";
 import { sortCatalogue } from "./catalogue-links.ts";
-export const validTitleId = (value: string) => /^(film|serie)-[1-9]\d{0,11}$/.test(value);
+export const validTitleId = (value: string) => /^(?:film-[1-9]\d{0,11}|serie-[1-9]\d{0,11}(?:-s(?:0|[1-9]\d{0,2}))?)$/.test(value);
+export function findCatalogueTitle(items: Title[], id: string | null) {
+  if (!id) return null;
+  return items.find(item => item.id === id) ?? items.find(item => item.id.startsWith(`${id}-s`)) ?? null;
+}
 export type CatalogueView = "catalogue" | "recent" | "a-voir";
 export function catalogueState(params: URLSearchParams) {
   const type = params.get("type"); const view = params.get("vue"); const year = params.get("annee") ?? "";
@@ -31,6 +35,6 @@ export function browseCatalogue(items: Title[], state: ReturnType<typeof catalog
 }
 export function decodeWatchlist(raw: string): string[] {
   if (raw.length > 64000) return [];
-  try { const values = JSON.parse(raw); return Array.isArray(values) ? [...new Set(values.filter(v => typeof v === "string" && validTitleId(v)))].slice(0,1000) : []; }
+  try { const values = JSON.parse(raw); return Array.isArray(values) ? [...new Set<string>(values.filter(v => typeof v === "string" && validTitleId(v)).flatMap(v => v === "serie-232018" ? ["serie-232018-s1", "serie-232018-s2"] : [v]))].slice(0,1000) : []; }
   catch { return []; }
 }

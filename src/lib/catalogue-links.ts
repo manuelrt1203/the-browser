@@ -42,6 +42,7 @@ export function publicationsForTitle(titleId: string, posts: Record<string, Chan
       const hasNumber = Number.isInteger(season) && season! >= 0 && Number.isInteger(episode) && episode! > 0;
       publications.push({ messageId: post.messageId, url,
         hasMedia: post.mediaType === "video" || mediaFile(post.fileName ?? "") || (!post.fileName && mediaFile(post.text)),
+        ...(Number.isInteger(season) && season! >= 0 ? { season } : {}),
         ...(hasNumber ? { season, episode, numbering: source ? "channel" : "tmdb" } : {}),
       });
     }

@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useCallback, useEffect, useDeferredValue } from "react";
 import { useSearchParams } from "next/navigation";
-import { catalogueState, catalogueHref, browseCatalogue } from "@/lib/catalogue-browsing";
+import { catalogueState, catalogueHref, browseCatalogue, findCatalogueTitle } from "@/lib/catalogue-browsing";
 import { useWatchlist } from "@/lib/watchlist";
 import dynamic from "next/dynamic";
 const TitleDialog = dynamic(() => import("./TitleDialog").then(module => module.TitleDialog), {loading: () => <p role="status" className="catalogue-notice">Ouverture de la fiche…</p>});
@@ -65,7 +65,7 @@ export function Catalogue({ items }: { items: Title[] }) {
   const state = useMemo(() => catalogueState(new URLSearchParams(queryString)), [queryString]);
   const { q: query, kind, genre, year, view } = state;
   const { saved, toggle, error } = useWatchlist();
-  const selected = items.find(item => item.id === state.title) ?? null;
+  const selected = findCatalogueTitle(items, state.title);
   const update = useCallback((changes: Record<string, string | null>, push = false) => {
     const url = catalogueHref(new URLSearchParams(window.location.search), changes);
     if (push) window.history.pushState({}, "", url); else window.history.replaceState({}, "", url);

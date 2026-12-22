@@ -2,7 +2,7 @@ import { requestedTitles } from "../data/selection.ts";
 import { verifiedEpisodeSources, ownerVerifiedEpisodes, verifiedTitleSources } from "../data/telegram-corrections.ts";
 import type { Kind } from "../data/catalogue.ts";
 
-export const RESOLUTION_VERSION = 12;
+export const RESOLUTION_VERSION = 13;
 export type Reference = { kind: Kind; id: number; expectedTitle?: string; verifiedNames?: string[]; year?: number; season?: number; episode?: number; sourceEpisode?: { season: number; episode: number; verifiedBy: "owner" } };
 export type Candidate = { query: string; kind?: Kind; year?: number; season?: number; episode?: number };
 export type Pending = { input: string; reason: string; candidates?: { kind: Kind; id: number; title: string; year?: number }[] };
@@ -60,7 +60,7 @@ export function parseCandidate(input: string): Candidate | null {
   const seasonEpisode = numbering.match(/\bS(?:aison)?\s*(\d+)\s*[|._ -]*(?:[ÉE]P?(?:ISODE)?)\s*(\d+)/i);
   // Two episode digits distinguish 1x01 from aspect ratios such as 16x9.
   const compact = numbering.match(/\b(\d{1,2})[x×](\d{2,3})\b/i);
-  const season = seasonEpisode?.[1] ?? compact?.[1] ?? numbering.match(/\bS(?:aison)?\s*(\d+)/i)?.[1];
+  let season = seasonEpisode?.[1] ?? compact?.[1] ?? numbering.match(/\bS(?:aison)?\s*(\d+)/i)?.[1];
   const episode = seasonEpisode?.[2] ?? compact?.[2] ?? numbering.match(/\b[ÉE]P?(?:ISODE)?\s*[-:]?\s*(\d+)/i)?.[1];
   const episodeTail = numbering.match(/\b(?:S(?:aison)?\s*\d+\s*[|._ -]*)?[ÉE]P?(?:ISODES?)?\s*[-:]?\s*\d+([\s\S]*)/i)?.[1] ?? (compact ? numbering.slice(compact.index! + compact[0].length) : undefined);
   const multipleEpisodes = [...numbering.matchAll(/\bS\d+\s*[|._ -]*E\d+/gi)].length + [...numbering.matchAll(/\b\d{1,2}[x×]\d{2,3}\b/gi)].length > 1 || episodeTail !== undefined && /^\s*(?:\d+\s*)*(?:et|à|,|-)\s*\d+/i.test(episodeTail);
@@ -92,10 +92,15 @@ export function parseCandidate(input: string): Candidate | null {
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/\s+/g, " ").trim();
   if (!text || text.length > 180 || text.split(/\s+/).length > 16 || /^\d+$/.test(text)) return null;
   const key = normalizeTitle(text);
-  text = key === "thepunisher" && (season || episode) ? "Marvel’s The Punisher" : aliases[key] ?? text;
+  const namedHasFallenSeason = key === "parishasfallen" ? 1 : ["apollohasfallen", "apolohasfallen"].includes(key) ? 2 : undefined;
+  const hasFallenAlias = namedHasFallenSeason !== undefined &&
+    (!season || Number(season) === 1 || Number(season) === namedHasFallenSeason) &&
+    (!year || Number(year) === (namedHasFallenSeason === 1 ? 2024 : 2026));
+  if (hasFallenAlias) season = String(namedHasFallenSeason);
+  text = hasFallenAlias ? "Has Fallen" : key === "thepunisher" && (season || episode) ? "Marvel’s The Punisher" : aliases[key] ?? text;
   const known = requestedTitles.filter((t) => [t.title.replace(/\s*\(\d{4}\)$/, ""), ...(t.aliases ?? [])].some((name) => normalizeTitle(name) === normalizeTitle(text)));
   let kind: Kind | undefined = season || episode || isSeries ? "serie" : isFilm ? "film" : undefined;
-  let inferredYear = year ? Number(year) : undefined;
+  let inferredYear = hasFallenAlias ? 2024 : year ? Number(year) : undefined;
   if (known.length === 1 && (!kind || known[0].kind === kind)) {
     if(inferredYear===undefined||known[0].year===undefined||inferredYear===known[0].year)text = known[0].title.replace(/\s*\(\d{4}\)$/, "");
     kind ??= known[0].kind;
