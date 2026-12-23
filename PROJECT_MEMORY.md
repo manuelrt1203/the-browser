@@ -1,6 +1,16 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 22 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 23 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+
+## Backups Telegram mis à jour — 23 décembre 2026
+
+Demande explicite du responsable exécutée : **134nouvelles publications du gratuit2931–3065** et **6du Premium518–523** copiées dans leurs sauvegardes privées respectives. Sur135emplacements publics,2979 est confirmé absent par copyMessage (« message to copy not found ») ; sa référence d’index a été conservée, aucun message ni index source supprimé. Toutes les autres requêtes ont reçu un ID de copie confirmé. Destinations : gratuit5809440269, nouvelles copies2411–2544 ; Premium5740995882, copies472–477. **Totaux confirmés2541gratuit/475Premium ; checkpoints3065/523.** Prochain incrément après3065/523, soit3066/524, jamais depuis les anciennes bornes2930/517.
+
+Opération **increment-after-2930-517**, dossier privé **/workspace/telegram-backups/increment-2931-518/**. Copie serveur Telegram individuelle dans l’ordre, légendes conservées, notifications silencieuses, protect_content=true. Chaque réponse correspond donc à un message source précis ; IDs de destination uniques/croissants et supérieurs aux dernières copies précédentes. Réservation avant appel, réponse locale puis Redis et checkpoint ; aucun rejeu aveugle. Verrou renouvelé puis libéré. Bot administrateur et destinations privées vérifiés avant et après copie.
+
+Vérification finale réussie : légendes/noms de fichier source inchangés, comptes et curseurs Redis/local concordants, aucun ajout au-delà3065/523 observé à18:49:29UTC. Métadonnées de correction LeRoiLion2019 conservées dans les états courants. Aucune édition/suppression d’originaux, téléchargement vidéo, modification Premium/paiements/site ou nouveau déploiement. **Les futurs ajouts ne sont pas sauvegardés automatiquement.** Les envois sont attestés par les réponses natives, sans lecture indépendante des vidéos du backup.
+
+Preuves privées : plan-private.json, audit-private.json,141reçus, transfer.log, complete.json, verification.json, ordered-mappings.json et mappings par canal. État courant : /workspace/telegram-backups/state-private.json et verification-latest.json ; README actualisé. Opération terminée et protégée contre rejeu ; ne pas relancer transfer.mjs --apply ni un ancien plan pour de futurs ajouts.
 
 ## Paris/Apollo Has Fallen et nouveautés suivantes — correctif déployé, 22 décembre 2026
 
