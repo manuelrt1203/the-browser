@@ -1,6 +1,18 @@
 # Mémoire du projet — The Browser
 
-Mise à jour : 23 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+Mise à jour : 24 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
+
+## Légendes puis backups terminés — nouveautés3095/535, 24 décembre 2026
+
+Nouvelle demande du responsable et confirmation explicite des deux vidéos génériques : **public3105 = Purple Hearts / Nos cœurs meurtris (2022), Premium536 = Heart of the Beast (2026)**. **28légendes corrigées et vérifiées avant toute copie :20publications publiques3096–3115 et8Premium535–542.** Affiches originales inspectées, versions/années et références recoupées avec les détails TMDB ; PurpleHearts2022 confirmé par les crédits imprimés sur l’affiche et le réalisateur TMDB. Noms physiques, types, IDs et ordre des fichiers conservés. Aucun sommaire, déplacement, suppression ou nouvel envoi dans les canaux sources.
+
+Gratuit :LoveintheVilla2022/TMDB934756 ; AmericanAssassin2017/415842 ; AWorkingMan2025/1197306 ; BigBrother2018/504056 (VOSTFR conservé sur3103) ; Noscœursmeurtris2022/762975 ; Palmer2021/458220 ; Unpapahorspair2021/607259 ; LesNouveaux/Incoming2024/1008953 ; BlackandBlue2019/578189 ; L’Idéed’êtreavectoi2024/843527. **Dix fiches publiques, bonnes années, dix affichesHTTP200 et dix liens vidéo récents vérifiés.** Chromium réel contrôle PurpleHearts2022, Incoming2024 et BigBrother2018 : bonnes couvertures chargées, aucun débordement à390/320px. Premium :HeartoftheBeast2026/1263337, Situm’écoutes/VoicemailsforIsabelle2026/614945, Matchbox2026/1631887, ByAnyMeans2026/1380417, deux publications chacune. Aucun titre privé introduit dans le catalogue public.
+
+Métadonnées et preuves exactes liées aux légendes/fichiers enregistrées avec CAS ; cache catalogue invalidé. Une réponse lente à l’édition538 a dépassé le délai de8s du client privé ; reprise idempotente depuis les reçus avec délai60s, sans rejeu des éditions confirmées ni changement du code applicatif. **28/28 éditions terminées, aucune identité en attente.** Le public3095, photo vide dans l’index, est confirmé absent par editMessageCaption puis copyMessage ; aucune attribution inventée, aucune suppression d’index ou de message.
+
+**Backups vérifiés après les légendes :20copies gratuites2574–2593 et8copiesPremium489–496 ; totaux2590/494, checkpoints3115/542.** Prochain incrément après3115/542, soit3116/543. Exclusion unique3095 absent, index conservé. Copies natives individuelles, silencieuses et protégées ; réservations/reçus persistants, IDs uniques et croissants, deux destinations toujours privées. Vérification finale24décembre01:19:20UTC : aucun nouvel ajout après3115/542, snapshots/curseurs Redis et état local concordants, verrou libéré, correction historique LeRoiLion2019 conservée. Les réponses natives attestent chaque copie, sans lecture indépendante des vidéos.
+
+Preuves privées : **/workspace/telegram-new-additions-3095-535/** (snapshot, confirmation propriétaire, TMDB/inspections, plan28, reçus, résultat, verification.json et browser-verification.json) et **/workspace/telegram-backups/increment-3095-535/** (audit, plan,29reçus dont1absent, mappings, complete.json, verification.json). État courant state-private.json/verification-latest.json et README actualisés. Opérations terminées, ne pas rejouer leurs scripts. **Aucune sauvegarde automatique future activée ; aucun changement de code applicatif, push ou déploiement.**
 
 ## Légendes puis backups terminés — nouveautés3066/524, 23 décembre 2026
 
