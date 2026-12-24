@@ -2,6 +2,16 @@
 
 Mise à jour : 24 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
+## Légendes seules — nouveautés3116–3134, 24 décembre 2026
+
+Demande du responsable : renommer les légendes des nouveaux ajouts. Audit des deux canaux :19publications publiques3116–3134, aucun ajout Premium après542. **18légendes corrigées sur place et vérifiées, une vidéo générique laissée intacte dans l’attente d’une confirmation.** Aucun fichier/nom/type/ID/ordre modifié, aucun déplacement, sommaire, suppression ni nouvel envoi dans les canaux. Aucun transfert vers les backups pour cette demande limitée aux légendes ; checkpoints de sauvegarde toujours3115/542 (totaux2590/494).
+
+Àtouslesgarçons:pourtoujoursetàjamais2021/TMDB614409 :affiche3116 et vidéo3117 légendées avec le titre officiel et l’année, review du fichier compressé nettoyée. Peacemaker2022/TMDB110492 :affiche3118 inspectée ;8épisodes S01E01–E08 en3119–3126 et7épisodes S02E01/E03–E08 en3127/3129–3134 légendés « Peacemaker (2022) — SxxExx ». Références et numéros recoupés avec les endpoints officiels TMDB des deux saisons, huit épisodes chacune. **Ne pas déclarer la saison2 complète tant que3128 n’est pas confirmé.**
+
+**Confirmation encore attendue :https://t.me/TheBrowser365/3128, fichier « EP 2.mp4 ».** Question posée :s’agit-il bien de PeacemakerS02E02 ? Aucun rattachement déduit du voisinage ; texte, fichier et métadonnées de3128 conservés à l’identique. Après réponse positive, traiter seulement ce message dans une phase distincte, vérifier son numéro via les données saison2 déjà enregistrées, rafraîchir le cache puis mettre à jour le contrôle final. Ne pas rejouer le lot de18terminé. Aucune confirmation du responsable enregistrée à cette étape.
+
+Preuves privées **/workspace/telegram-new-additions-3116-543/** :snapshot, TMDB film/série/saisons, inspection de l’affichePeacemaker, plan18+held3128,18reçus natifs, résultat sans indisponibilité, verification.json et browser-verification.json. Métadonnées/preuves exactes liées au fichier et à la légende enregistrées avec CAS ; cache invalidé. Contrôle du site :deux bonnes fiches/années/affichesHTTP200,16liens médias récents (1film+15épisodes),3128 absent des liens identifiés ; Chromium réel :bonnes couvertures chargées, aucun débordement390/320px. Aucun nouvel ajout après3134/542 à la vérification. Pas de changement applicatif, push, déploiement ou sauvegarde automatique.
+
 ## Légendes puis backups terminés — nouveautés3095/535, 24 décembre 2026
 
 Nouvelle demande du responsable et confirmation explicite des deux vidéos génériques : **public3105 = Purple Hearts / Nos cœurs meurtris (2022), Premium536 = Heart of the Beast (2026)**. **28légendes corrigées et vérifiées avant toute copie :20publications publiques3096–3115 et8Premium535–542.** Affiches originales inspectées, versions/années et références recoupées avec les détails TMDB ; PurpleHearts2022 confirmé par les crédits imprimés sur l’affiche et le réalisateur TMDB. Noms physiques, types, IDs et ordre des fichiers conservés. Aucun sommaire, déplacement, suppression ou nouvel envoi dans les canaux sources.
