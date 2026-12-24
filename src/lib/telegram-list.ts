@@ -3,6 +3,7 @@ import {readChannelState, type ChannelPost} from "./telegram-store.ts";
 import {telegramCopyService} from "./telegram-copy.ts";
 import {requestedTitles} from "../data/selection.ts";
 import type {Reference} from "./telegram-resolution.ts";
+import {confirmedPremiumShowcaseTitles} from "../data/confirmed-premium-showcase.ts";
 
 type Redis = typeof premiumRedisCommand;
 type Bot = (method: string, body: Record<string, unknown>) => Promise<Record<string, unknown>>;
@@ -40,7 +41,7 @@ export function telegramListEnabled(env = process.env) {
   return env.VERCEL === "1" && env.VERCEL_ENV === "production" && env.TELEGRAM_LIST_ENABLED === "1" &&
     channelId(env.TELEGRAM_CHANNEL_ID) && channelId(env.TELEGRAM_PREMIUM_CHANNEL_ID) && env.TELEGRAM_CHANNEL_ID !== env.TELEGRAM_PREMIUM_CHANNEL_ID;
 }
-/** Dedicated private index. Never read by the public website's catalogue. */
+/** Dedicated private index, separate from the public Telegram catalogue. */
 export async function savePremiumListPost(post: ChannelPost, redis: Redis = premiumRedisCommand, env = process.env) {
   if (!telegramListEnabled(env)) return false;
   const value = decodePost({messageId: post.messageId, version: post.version, updateId: post.updateId,
@@ -68,6 +69,27 @@ export function inventoryTitles(posts: {titles: Reference[]}[]): InventoryTitle[
     if (name) titles.set(`${ref.kind}:${ref.id}`, {kind: ref.kind, id: ref.id, name, ...(ref.year ?? known?.year ? {year: ref.year ?? known?.year} : {})});
   }
   return [...titles.values()].sort((a, b) => a.kind.localeCompare(b.kind) || collator.compare(a.name, b.name) || (a.year ?? 0) - (b.year ?? 0) || a.id - b.id);
+}
+/** Public display projection only: no message IDs, captions, files or Telegram links. */
+export async function premiumShowcaseInventory(redis: Redis = premiumRedisCommand, env = process.env): Promise<InventoryTitle[]> {
+  const target = env.TELEGRAM_PREMIUM_CHANNEL_ID;
+  if (!channelId(target) || target === env.TELEGRAM_CHANNEL_ID) throw new Error("CHANNEL_INVALID");
+  const raw = await redis(["HGETALL", indexKey(target)]);
+  if (!Array.isArray(raw) || raw.length % 2) throw new Error("PREMIUM_INDEX_INVALID");
+  const posts: {titles: Reference[]}[] = [];
+  for (let i = 0; i < raw.length; i += 2) {
+    const p = decodePost(raw[i + 1]);
+    if (String(p.messageId) !== raw[i]) throw new Error("PREMIUM_INDEX_INVALID");
+    posts.push(p);
+    // A poster already identified by the owner for the promotional visual.
+    // This does not assign its neighbouring, unidentified video or change the index.
+    for (const known of confirmedPremiumShowcaseTitles) {
+      if (known.channel === target && known.messageId === p.messageId && known.text === p.text && !p.fileName && !p.titles.length) {
+        posts.push({titles: [known.title]});
+      }
+    }
+  }
+  return inventoryTitles(posts);
 }
 /** Reads only confirmed copy receipts and the configured Premium index. No Telegram mutation or history scraping. */
 export async function telegramInventory(channel: ListQuery["channel"], redis: Redis = premiumRedisCommand, catalogue = readChannelState, env = process.env) {

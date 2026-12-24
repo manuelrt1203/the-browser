@@ -77,7 +77,7 @@ function toTitle(item: TmdbItem, kind: Kind): Title | null {
   };
 }
 
-async function fetchTitle(ref: Pick<Reference, "kind" | "id" | "year" | "expectedTitle">): Promise<Title | null> {
+export async function getTitleMetadata(ref: Pick<Reference, "kind" | "id" | "year" | "expectedTitle">): Promise<Title | null> {
   "use cache";
   cacheLife("days");
   cacheTag("tmdb-metadata");
@@ -137,7 +137,7 @@ export async function getCatalogue(): Promise<Title[]> {
   await Promise.all(Array.from({ length: Math.min(4, unique.length) }, async () => {
     while (next < unique.length) {
       const index = next++;
-      try { results[index] = { status: "fulfilled", value: await fetchTitle({kind: unique[index].kind, id: unique[index].id, year: unique[index].year, expectedTitle: unique[index].expectedTitle}) }; }
+      try { results[index] = { status: "fulfilled", value: await getTitleMetadata({kind: unique[index].kind, id: unique[index].id, year: unique[index].year, expectedTitle: unique[index].expectedTitle}) }; }
       catch (reason) { results[index] = { status: "rejected", reason }; }
     }
   }));

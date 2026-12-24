@@ -86,7 +86,11 @@ export async function POST(request: Request) {
       pending: parsed.pending,
       review: parsed.review,
     };
-    if (premium) return Response.json({ok: true, changed: await savePremiumListPost(indexed)});
+    if (premium) {
+      const changed = await savePremiumListPost(indexed);
+      revalidateTag("premium-showcase", { expire: 0 });
+      return Response.json({ok: true, changed});
+    }
     const changed = await saveChannelPost(channel, indexed);
     // Invalider aussi sur les retries : une interruption après écriture ne doit pas laisser le cache périmé.
     revalidateTag("catalogue", { expire: 0 });

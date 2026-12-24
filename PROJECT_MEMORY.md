@@ -2,6 +2,12 @@
 
 Mise à jour : 24 décembre 2026. Ce document décrit les décisions du propriétaire et les résultats vérifiés. Il distingue le code livré, les observations en production communiquées par le propriétaire et les fonctionnalités encore à concevoir.
 
+## Vitrine Premium préparée, publication autorisée — 24 décembre2026
+
+Le responsable demande d’afficher le contenu du Premium sur le site sous forme d’affiches **sans destination ni lien Telegram**, puis autorise explicitement « publie et déploie ». Section `/premium#contenu-premium`, raccourci depuis l’introduction,37titres (23films/14séries), recherche et filtres, cartes non interactives. Projection serveur limitée aux métadonnées publiques des œuvres ; aucun média, publication, ID de canal/message ou lien privé transmis. Catalogue gratuit séparé, paiements et accès inchangés.
+
+Inventaire privé validé + reçus de copie confirmés, cache minutes/tag dédié invalidé par le webhook Premium. Inclusion d’affichage de l’affiche In the Grey520 précédemment confirmée par le responsable, bornée canal/ID/texte ; vidéo générique521 toujours non attribuée. Aucune mutation Telegram ou changement de référence source. Voir docs/telegram.md.267tests existants +5nouveaux passés, lint ciblé sans erreur/avertissement, build réussi. Chromium réel sur build local :37cartes exactes, recherche/filtres/réinitialisation, zéro lien/action sur les affiches, pas de données Telegram privées dans HTML,1280/768/390/320px sans débordement. Rapports/captures `/workspace/premium-showcase/`. Publication/déploiement en cours ; ne pas considérer cette entrée comme preuve de livraison Production avant contrôle distant.
+
 ## Légendes seules — nouveautés3116–3134, 24 décembre 2026
 
 Demande du responsable : renommer les légendes des nouveaux ajouts. Audit des deux canaux :19publications publiques3116–3134, aucun ajout Premium après542. **18légendes corrigées sur place et vérifiées, une vidéo générique laissée intacte dans l’attente d’une confirmation.** Aucun fichier/nom/type/ID/ordre modifié, aucun déplacement, sommaire, suppression ni nouvel envoi dans les canaux. Aucun transfert vers les backups pour cette demande limitée aux légendes ; checkpoints de sauvegarde toujours3115/542 (totaux2590/494).

@@ -148,6 +148,34 @@ h1, h2, h3 { text-wrap: balance; }
 @media (hover: none) { .poster-arrow { opacity: 1; transform: none; } }
 
 .premium-layout .page-intro > .button-secondary { display: flex; width: fit-content; margin-top: 12px; }
+.premium-showcase { margin-top: 80px; padding-top: 48px; border-top: 1px solid #e8b96b30; scroll-margin-top: 32px; }
+.premium-showcase-heading { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 30px; }
+.premium-showcase h2 { margin-top: 14px; font-size: clamp(30px,4vw,44px); font-weight: 500; line-height: 1.15; letter-spacing: -.045em; }
+.premium-showcase h2 em { color: var(--amber); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+.premium-showcase-description { margin-top: 14px; max-width: 430px; color: #a4a3a6; font-size: 13px; line-height: 1.8; }
+.premium-showcase-total { flex-shrink: 0; display: grid; grid-template-columns: auto auto; column-gap: 12px; align-items: center; padding: 18px 22px; border: 1px solid #e8b96b30; border-radius: 12px; background: linear-gradient(140deg,#e8b96b0d,transparent); }
+.premium-showcase-total > span:first-child { grid-row: span 2; font-size: 24px; color: var(--amber); }
+.premium-showcase-total strong { font-size: 27px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.premium-showcase-total > span:last-child { margin-top: 4px; color: #b0a697; font-size: 10px; }
+.premium-showcase-controls { display: flex; gap: 14px; align-items: center; }
+.premium-showcase-controls .kind-filters button { display: flex; gap: 8px; align-items: center; }
+.premium-showcase-controls .kind-filters button span { opacity: .6; font-size: 10px; font-variant-numeric: tabular-nums; }
+.premium-showcase-count { color: #92929b; font-size: 11px; margin: 18px 0 22px; }
+.premium-showcase-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 28px 20px; }
+.premium-showcase-card { min-width: 0; }
+.premium-showcase-poster { position: relative; aspect-ratio: 2/3; overflow: hidden; border-radius: 8px; border: 1px solid #ffffff16; background: #202126; box-shadow: 0 8px 26px #0003; }
+.premium-showcase-poster > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.premium-showcase-kind { position: absolute; bottom: 9px; left: 9px; border: 1px solid #e8b96b30; border-radius: 4px; background: #111318ed; padding: 4px 7px; color: #edcc96; font-size: 8px; text-transform: uppercase; letter-spacing: .08em; }
+.premium-showcase-card h3 { margin-top: 12px; font-size: 13px; font-weight: 550; line-height: 1.5; color: #eee9e0; overflow-wrap: anywhere; }
+.premium-showcase-year { margin-top: 4px; color: #93949d; font-size: 11px; }
+.premium-showcase-placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; color: #c3ab84; font-size: 12px; background: radial-gradient(ellipse at top,#e8b96b12,transparent 70%); }
+.premium-showcase-placeholder span:first-child { font-size: 30px; color: var(--amber); }
+.premium-showcase-footnote { margin-top: 30px; color: #8f9098; font-size: 10px; line-height: 1.8; }
+.premium-showcase-message { border: 1px solid #e8b96b25; border-radius: 10px; padding: 24px; color: #bdb8ae; font-size: 13px; line-height: 1.8; }
+.premium-showcase-loading > p:not(.eyebrow) { margin-top: 16px; color: #a4a3a6; font-size: 13px; }
+.premium-showcase-loading .loading-posters { margin-top: 28px; }
+@media (max-width: 800px) { .premium-showcase-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 16px; } .premium-showcase-controls { flex-wrap: wrap; } .premium-showcase-controls .search-control { flex-basis: 100%; min-width: 0; } }
+@media (max-width: 580px) { .premium-showcase { margin-top: 56px; padding-top: 32px; } .premium-showcase-heading { display: block; } .premium-showcase-total { display: flex; width: fit-content; margin-top: 20px; padding: 10px 14px; gap: 10px; } .premium-showcase-total strong { font-size: 18px; } .premium-showcase-total > span:first-child { font-size: 16px; } .premium-showcase-total > span:last-child { margin-top: 0; } .premium-showcase-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 14px; } .premium-showcase-controls .kind-filters { width: 100%; } .premium-showcase-controls .kind-filters button { flex: 1; justify-content: center; } }
 .page-intro p.eyebrow { color: var(--amber); font-size: 10px; margin-top: 0; }
 .legal-offers { font-size: 10px; padding: 4px 0; min-height: 24px; }
 @media (max-width: 580px) {
